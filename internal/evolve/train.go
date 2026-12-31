@@ -283,3 +283,158 @@ func (n *Network) TrainBudget(data []Sample, maxTotalOps int64, cfg TrainConfig)
 	}
 	return steps, nil
 }
+
+// TrainBudgetEarlyStop runs full-batch optimization with cosine LR decay and
+// periodic validation checkpointing up to maxTotalOps, then restores the best
+// validation checkpoint. Validation op costs are charged to EvolveOps so total
+// measured compute remains strictly matched.
+func (n *Network) TrainBudgetEarlyStop(train, val []Sample, maxTotalOps int64, valInterval int, cfg TrainConfig) (int, error) {
+	if valInterval <= 0 {
+		valInterval = 50
+	}
+	baseLR := cfg.LearningRate
+	minLR := baseLR * 0.1
+	bestVal, vops := n.lossWithOps(val, -1)
+	n.Compute.EvolveOps += vops
+	bestSnap := n.Snapshot()
+
+	steps := 0
+	for n.Compute.TotalOps() < maxTotalOps {
+		progress := float64(n.Compute.TotalOps()) / float64(maxTotalOps)
+		if progress > 1 {
+			progress = 1
+		}
+		stepCfg := cfg
+		stepCfg.LearningRate = minLR + 0.5*(baseLR-minLR)*(1.0+math.Cos(math.Pi*progress))
+
+		ops, err := n.step(train, stepCfg)
+		if cfg.Recovery {
+			n.Compute.RecoveryOps += ops
+		} else {
+			n.Compute.TrainOps += ops
+		}
+		if err != nil {
+			return steps, err
+		}
+		steps++
+
+		if len(val) > 0 && steps%valInterval == 0 && n.Compute.TotalOps() < maxTotalOps {
+			v, eops := n.lossWithOps(val, -1)
+			n.Compute.EvolveOps += eops
+			if IsFinite(v) && v < bestVal {
+				bestVal = v
+				bestSnap = n.Snapshot()
+			}
+		}
+	}
+
+	if len(val) > 0 {
+		v, eops := n.lossWithOps(val, -1)
+		n.Compute.EvolveOps += eops
+		if IsFinite(v) && v < bestVal {
+			bestSnap = n.Snapshot()
+		}
+		n.Restore(bestSnap)
+	}
+	return steps, nil
+}
+
+// computeInactiveInputGradMagnitudes computes |dL/dA| on data for every inactive
+// input->hidden edge whose destination hidden unit has an active outgoing edge.
+func (n *Network) computeInactiveInputGradMagnitudes(data []Sample) ([]float64, int64, error) {
+	if len(data) == 0 {
+		return nil, 0, fmt.Errorf("empty dataset")
+	}
+	mags := make([]float64, len(n.Edges))
+	values := n.values
+	out := n.outputNode()
+	quad := n.EdgeKind == EdgeQuadratic
+	fwdEdgeOps := n.edgeForwardOps()
+	invN := 2.0 / float64(len(data))
+	var ops int64
+
+	// Pre-index inactive input->hidden edges targeting active hidden units.
+	inactiveByHidden := make([][]int, n.HiddenCount)
+	for i, e := range n.Edges {
+		if e.Active || e.To == out || e.To < n.InputCount {
+			continue
+		}
+		if len(n.outEdges[e.To]) == 0 {
+			continue
+		}
+		h := e.To - n.InputCount
+		inactiveByHidden[h] = append(inactiveByHidden[h], i)
+	}
+
+	for _, s := range data {
+		copy(values, s.X)
+		for h := 0; h < n.HiddenCount; h++ {
+			node := n.InputCount + h
+			if len(n.outEdges[node]) == 0 {
+				values[node] = 0
+				continue
+			}
+			sum := n.Biases[node]
+			for _, idx := range n.inEdges[node] {
+				e := n.Edges[idx]
+				v := values[e.From]
+				if quad {
+					sum += e.A*v + e.B*v*v
+				} else {
+					sum += e.A * v
+				}
+				ops += fwdEdgeOps
+			}
+			values[node] = math.Tanh(sum)
+			ops += 10
+		}
+
+		pred := n.Biases[out]
+		for _, idx := range n.inEdges[out] {
+			e := n.Edges[idx]
+			v := values[e.From]
+			if quad {
+				pred += e.A*v + e.B*v*v
+			} else {
+				pred += e.A * v
+			}
+			ops += fwdEdgeOps
+		}
+
+		deltaOut := (pred - s.Y) * invN
+		ops += 3
+
+		for h := 0; h < n.HiddenCount; h++ {
+			if len(inactiveByHidden[h]) == 0 {
+				continue
+			}
+			node := n.InputCount + h
+			v := values[node]
+			sumOut := 0.0
+			for _, idx := range n.outEdges[node] {
+				e := n.Edges[idx]
+				if e.To == out {
+					if quad {
+						sumOut += e.A + 2*e.B*v
+						ops += 3
+					} else {
+						sumOut += e.A
+						ops += 1
+					}
+				}
+			}
+			delta := deltaOut * sumOut * (1 - v*v)
+			ops += 4
+			for _, idx := range inactiveByHidden[h] {
+				e := n.Edges[idx]
+				mags[idx] += delta * values[e.From]
+				ops += 2
+			}
+		}
+	}
+
+	for i := range mags {
+		mags[i] = math.Abs(mags[i])
+	}
+	return mags, ops, nil
+}

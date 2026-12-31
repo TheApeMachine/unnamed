@@ -25,11 +25,13 @@ type RunConfig struct {
 	DatasetSize      int                  `json:"dataset_size"`
 	RelTolerance     float64              `json:"rel_tolerance"`
 	PlateauThreshold float64              `json:"plateau_threshold"`
+	MaxPruneFraction float64              `json:"max_prune_fraction"`
 	Seed             int64                `json:"seed"`
 }
 
 type Record struct {
 	Generation             int                 `json:"generation"`
+	LearningRate           float64             `json:"learning_rate"`
 	TrainLossBefore        float64             `json:"train_loss_before"`
 	ValLossBefore          float64             `json:"val_loss_before"`
 	ValLossAfterEvolve     float64             `json:"val_loss_after_evolve"`
@@ -38,44 +40,60 @@ type Record struct {
 	ActiveEdges            int                 `json:"active_edges"`
 	ActiveHidden           int                 `json:"active_hidden"`
 	Parameters             int                 `json:"active_parameters"`
+	FeatureActiveEdges     []int               `json:"feature_active_edges"`
 	Compute                evolve.ComputeStats `json:"compute"`
 	Events                 []evolve.Event      `json:"events"`
 }
 
 type CellResult struct {
-	Label            string              `json:"label"`
-	EdgeKind         evolve.EdgeKind     `json:"edge_kind"`
-	Evolving         bool                `json:"evolving"`
-	TrainLoss        float64             `json:"train_loss"`
-	ValidationLoss   float64             `json:"validation_loss"`
-	TestLoss         float64             `json:"test_loss"`
-	ActiveEdges      int                 `json:"active_edges"`
-	ActiveHidden     int                 `json:"active_hidden"`
-	ActiveParameters int                 `json:"active_parameters"`
-	Steps            int                 `json:"steps"`
-	Compute          evolve.ComputeStats `json:"compute"`
-	TotalOps         int64               `json:"total_ops"`
+	Label              string              `json:"label"`
+	EdgeKind           evolve.EdgeKind     `json:"edge_kind"`
+	Evolving           bool                `json:"evolving"`
+	HiddenCount        int                 `json:"hidden_count"`
+	TrainLoss          float64             `json:"train_loss"`
+	ValidationLoss     float64             `json:"validation_loss"`
+	TestLoss           float64             `json:"test_loss"`
+	ActiveEdges        int                 `json:"active_edges"`
+	ActiveHidden       int                 `json:"active_hidden"`
+	ActiveParameters   int                 `json:"active_parameters"`
+	FeatureActiveEdges []int               `json:"feature_active_edges"`
+	Steps              int                 `json:"steps"`
+	Compute            evolve.ComputeStats `json:"compute"`
+	TotalOps           int64               `json:"total_ops"`
 }
 
 type SeedBenchmark struct {
-	Seed              int64      `json:"seed"`
-	EvolvingQuadratic CellResult `json:"evolving_quadratic"`
-	FixedQuadratic    CellResult `json:"fixed_quadratic"`
-	EvolvingScalar    CellResult `json:"evolving_scalar"`
-	FixedScalar       CellResult `json:"fixed_scalar"`
+	Seed               int64      `json:"seed"`
+	EvolvingQuadratic  CellResult `json:"evolving_quadratic"`
+	FixedQuadratic     CellResult `json:"fixed_quadratic"`
+	FixedQuadraticInit CellResult `json:"fixed_quadratic_init"`
+	FixedScalar        CellResult `json:"fixed_scalar"`
+	EvolvingScalar     CellResult `json:"evolving_scalar"`
+	FixedScalarMatched CellResult `json:"fixed_scalar_matched"`
 }
 
 type BenchmarkSummary struct {
-	Config                  RunConfig       `json:"config"`
-	NumSeeds                int             `json:"num_seeds"`
-	WinsVsFixedQuadratic    int             `json:"wins_vs_fixed_quadratic"`
-	WinsVsFixedScalar       int             `json:"wins_vs_fixed_scalar"`
-	EvolvingScalarVsFixed   int             `json:"evolving_scalar_wins_vs_fixed_scalar"`
-	MeanTestLoss            map[string]float64 `json:"mean_test_loss"`
-	MeanTotalOps            map[string]float64 `json:"mean_total_ops"`
-	MeanActiveParameters    map[string]float64 `json:"mean_active_parameters"`
-	NamingCriterionMet      bool            `json:"naming_criterion_met"`
-	Seeds                   []SeedBenchmark `json:"seeds"`
+	Config                   RunConfig            `json:"config"`
+	NumSeeds                 int                  `json:"num_seeds"`
+	WinsVsFixedQuadratic     int                  `json:"wins_vs_fixed_quadratic"`
+	WinsVsFixedQuadraticInit int                  `json:"wins_vs_fixed_quadratic_init"`
+	WinsVsFixedScalar        int                  `json:"wins_vs_fixed_scalar"`
+	EvolvingScalarVsMatched  int                  `json:"evolving_scalar_wins_vs_fixed_scalar_matched"`
+	MeanTestLoss             map[string]float64   `json:"mean_test_loss"`
+	MeanTotalOps             map[string]float64   `json:"mean_total_ops"`
+	MeanActiveParameters     map[string]float64   `json:"mean_active_parameters"`
+	MeanFeatureEdges         map[string][]float64 `json:"mean_feature_active_edges"`
+	NamingCriterionMet       bool                 `json:"naming_criterion_met"`
+	Seeds                    []SeedBenchmark      `json:"seeds"`
+}
+
+func cosineLR(baseLR float64, gen, totalGens int) float64 {
+	if totalGens <= 1 {
+		return baseLR
+	}
+	minLR := baseLR * 0.1
+	progress := float64(gen) / float64(totalGens-1)
+	return minLR + 0.5*(baseLR-minLR)*(1.0+math.Cos(math.Pi*progress))
 }
 
 func main() {
@@ -83,7 +101,7 @@ func main() {
 	kind := flag.String("kind", string(evolve.EdgeQuadratic), "edge kind: quadratic, scalar")
 	doEvolve := flag.Bool("evolve", true, "enable structural evolution (pruning + regrowth)")
 	opt := flag.String("optimizer", string(evolve.OptimizerAdam), "optimizer: adam, sgd")
-	lr := flag.Float64("lr", 0.01, "learning rate")
+	lr := flag.Float64("lr", 0.01, "initial learning rate (cosine decayed across generations)")
 	steps := flag.Int("steps", 400, "training steps per generation")
 	generations := flag.Int("generations", 8, "number of train/evolve generations")
 	warmup := flag.Int("warmup", 1, "generations to train before enabling structural evolution")
@@ -92,8 +110,9 @@ func main() {
 	samples := flag.Int("samples", 1000, "total dataset size")
 	relTol := flag.Float64("rel-tol", 0.01, "cumulative relative validation tolerance for pruning")
 	plateau := flag.Float64("plateau", 0.01, "min relative validation improvement to avoid regrowth")
+	maxPruneFrac := flag.Float64("max-prune-frac", 0.25, "max fraction of active edges pruned per generation")
 	seed := flag.Int64("seed", 7, "deterministic random seed")
-	benchmark := flag.Bool("benchmark", false, "run 2x2 matched-compute control matrix across multiple seeds")
+	benchmark := flag.Bool("benchmark", false, "run hardened 2x2 matched-compute control matrix across multiple seeds")
 	numSeeds := flag.Int("seeds", 10, "number of independent seeds for -benchmark")
 	flag.Parse()
 
@@ -116,6 +135,7 @@ func main() {
 		DatasetSize:      *samples,
 		RelTolerance:     *relTol,
 		PlateauThreshold: *plateau,
+		MaxPruneFraction: *maxPruneFrac,
 		Seed:             *seed,
 	}
 
@@ -144,26 +164,31 @@ func runSingle(cfg RunConfig) {
 	defer history.Close()
 	enc := json.NewEncoder(history)
 
-	trainCfg := evolve.TrainConfig{LearningRate: cfg.LearningRate, Optimizer: cfg.Optimizer}
-	recCfg := evolve.TrainConfig{LearningRate: cfg.LearningRate * 0.5, Optimizer: cfg.Optimizer, Recovery: true}
-	evolveCfg := evolve.EvolveConfig{
-		RelTolerance:     cfg.RelTolerance,
-		PlateauThreshold: cfg.PlateauThreshold,
-		AllowPrune:       cfg.Evolve,
-		AllowRegrow:      cfg.Evolve,
-	}
+	bestVal := math.Inf(1)
+	bestSnap := net.Snapshot()
 
-	prevVal := math.Inf(1)
 	for generation := 0; generation < cfg.Generations; generation++ {
+		genLR := cosineLR(cfg.LearningRate, generation, cfg.Generations)
+		trainCfg := evolve.TrainConfig{LearningRate: genLR, Optimizer: cfg.Optimizer}
+		recCfg := evolve.TrainConfig{LearningRate: genLR * 0.5, Optimizer: cfg.Optimizer, Recovery: true}
+
 		if err := net.Train(train, cfg.Steps, trainCfg); err != nil {
 			panic(err)
 		}
 		trBefore := net.Loss(train, -1)
 		vaBefore := net.Loss(validation, -1)
 
-		var events []evolve.Event
+		events := make([]evolve.Event, 0)
 		if cfg.Evolve && generation >= cfg.Warmup {
-			events = net.Evolve(validation, prevVal, evolveCfg)
+			evolveCfg := evolve.EvolveConfig{
+				RelTolerance:     cfg.RelTolerance,
+				PlateauThreshold: cfg.PlateauThreshold,
+				MaxPruneFraction: cfg.MaxPruneFraction,
+				TrainLoss:        trBefore,
+				AllowPrune:       true,
+				AllowRegrow:      true,
+			}
+			events = net.Evolve(validation, bestVal, evolveCfg)
 		}
 		vaAfterEvolve := net.Loss(validation, -1)
 
@@ -178,10 +203,14 @@ func runSingle(cfg RunConfig) {
 		}
 		trAfter := net.Loss(train, -1)
 		vaAfter := net.Loss(validation, -1)
-		prevVal = vaAfter
+		if evolve.IsFinite(vaAfter) && vaAfter < bestVal {
+			bestVal = vaAfter
+			bestSnap = net.Snapshot()
+		}
 
 		rec := Record{
 			Generation:             generation,
+			LearningRate:           genLR,
 			TrainLossBefore:        trBefore,
 			ValLossBefore:          vaBefore,
 			ValLossAfterEvolve:     vaAfterEvolve,
@@ -190,28 +219,32 @@ func runSingle(cfg RunConfig) {
 			ActiveEdges:            net.ActiveEdges(),
 			ActiveHidden:           net.ActiveHiddenUnits(),
 			Parameters:             net.Parameters(),
+			FeatureActiveEdges:     net.ActiveEdgesPerInput(),
 			Compute:                net.Compute,
 			Events:                 events,
 		}
 		if err := enc.Encode(rec); err != nil {
 			panic(err)
 		}
-		fmt.Printf("gen=%d train=%.6f val=%.6f->%.6f active_edges=%d hidden=%d params=%d ops=%d events=%d\n",
-			generation, trAfter, vaBefore, vaAfter, net.ActiveEdges(), net.ActiveHiddenUnits(), net.Parameters(), net.Compute.TotalOps(), len(events))
+		fmt.Printf("gen=%d lr=%.4f train=%.6f val=%.6f->%.6f edges=%d hidden=%d params=%d feat=%v ops=%d events=%d\n",
+			generation, genLR, trAfter, vaBefore, vaAfter, net.ActiveEdges(), net.ActiveHiddenUnits(), net.Parameters(), net.ActiveEdgesPerInput(), net.Compute.TotalOps(), len(events))
 	}
 
+	net.Restore(bestSnap)
+
 	result := map[string]any{
-		"config":            cfg,
-		"active_edges":      net.ActiveEdges(),
-		"active_hidden":     net.ActiveHiddenUnits(),
-		"active_parameters": net.Parameters(),
-		"compute":           net.Compute,
-		"total_ops":         net.Compute.TotalOps(),
-		"train_loss":        net.Loss(train, -1),
-		"validation_loss":   net.Loss(validation, -1),
-		"test_loss":         net.Loss(test, -1),
-		"biases":            net.Biases,
-		"edges":             net.Edges,
+		"config":               cfg,
+		"active_edges":         net.ActiveEdges(),
+		"active_hidden":        net.ActiveHiddenUnits(),
+		"active_parameters":    net.Parameters(),
+		"feature_active_edges": net.ActiveEdgesPerInput(),
+		"compute":              net.Compute,
+		"total_ops":            net.Compute.TotalOps(),
+		"train_loss":           net.Loss(train, -1),
+		"validation_loss":      net.Loss(validation, -1),
+		"test_loss":            net.Loss(test, -1),
+		"biases":               net.Biases,
+		"edges":                net.Edges,
 	}
 	out, err := os.Create(filepath.Join("runs", "final.json"))
 	if err != nil {
@@ -225,24 +258,31 @@ func runSingle(cfg RunConfig) {
 
 func runEvolvingCell(label string, kind evolve.EdgeKind, cfg RunConfig, train, val, test []evolve.Sample, inputDim int, seed int64) CellResult {
 	net := evolve.NewNetwork(inputDim, cfg.HiddenCount, kind, cfg.InitActiveHidden, seed)
-	trainCfg := evolve.TrainConfig{LearningRate: cfg.LearningRate, Optimizer: cfg.Optimizer}
-	recCfg := evolve.TrainConfig{LearningRate: cfg.LearningRate * 0.5, Optimizer: cfg.Optimizer, Recovery: true}
-	evolveCfg := evolve.EvolveConfig{
-		RelTolerance:     cfg.RelTolerance,
-		PlateauThreshold: cfg.PlateauThreshold,
-		AllowPrune:       true,
-		AllowRegrow:      true,
-	}
 	totalSteps := 0
-	prevVal := math.Inf(1)
+	bestVal := math.Inf(1)
+	bestSnap := net.Snapshot()
+
 	for gen := 0; gen < cfg.Generations; gen++ {
+		genLR := cosineLR(cfg.LearningRate, gen, cfg.Generations)
+		trainCfg := evolve.TrainConfig{LearningRate: genLR, Optimizer: cfg.Optimizer}
+		recCfg := evolve.TrainConfig{LearningRate: genLR * 0.5, Optimizer: cfg.Optimizer, Recovery: true}
+
 		if err := net.Train(train, cfg.Steps, trainCfg); err != nil {
 			panic(err)
 		}
 		totalSteps += cfg.Steps
+
 		var events []evolve.Event
 		if gen >= cfg.Warmup {
-			events = net.Evolve(val, prevVal, evolveCfg)
+			evolveCfg := evolve.EvolveConfig{
+				RelTolerance:     cfg.RelTolerance,
+				PlateauThreshold: cfg.PlateauThreshold,
+				MaxPruneFraction: cfg.MaxPruneFraction,
+				TrainLoss:        net.Loss(train, -1),
+				AllowPrune:       true,
+				AllowRegrow:      true,
+			}
+			events = net.Evolve(val, bestVal, evolveCfg)
 		}
 		if len(events) > 0 {
 			recSteps := cfg.Steps / 5
@@ -254,46 +294,55 @@ func runEvolvingCell(label string, kind evolve.EdgeKind, cfg RunConfig, train, v
 			}
 			totalSteps += recSteps
 		}
-		prevVal = net.Loss(val, -1)
+		va := net.Loss(val, -1)
+		if evolve.IsFinite(va) && va < bestVal {
+			bestVal = va
+			bestSnap = net.Snapshot()
+		}
 	}
+
+	net.Restore(bestSnap)
+
 	return CellResult{
-		Label:            label,
-		EdgeKind:         kind,
-		Evolving:         true,
-		TrainLoss:        net.Loss(train, -1),
-		ValidationLoss:   net.Loss(val, -1),
-		TestLoss:         net.Loss(test, -1),
-		ActiveEdges:      net.ActiveEdges(),
-		ActiveHidden:     net.ActiveHiddenUnits(),
-		ActiveParameters: net.Parameters(),
-		Steps:            totalSteps,
-		Compute:          net.Compute,
-		TotalOps:         net.Compute.TotalOps(),
+		Label:              label,
+		EdgeKind:           kind,
+		Evolving:           true,
+		HiddenCount:        cfg.HiddenCount,
+		TrainLoss:          net.Loss(train, -1),
+		ValidationLoss:     net.Loss(val, -1),
+		TestLoss:           net.Loss(test, -1),
+		ActiveEdges:        net.ActiveEdges(),
+		ActiveHidden:       net.ActiveHiddenUnits(),
+		ActiveParameters:   net.Parameters(),
+		FeatureActiveEdges: net.ActiveEdgesPerInput(),
+		Steps:              totalSteps,
+		Compute:            net.Compute,
+		TotalOps:           net.Compute.TotalOps(),
 	}
 }
 
-func runFixedCell(label string, kind evolve.EdgeKind, cfg RunConfig, train, val, test []evolve.Sample, inputDim int, seed int64, budgetOps int64) CellResult {
-	// Fixed controls start with full capacity (HiddenCount) so they represent a
-	// standard fixed-topology baseline at matched compute.
-	net := evolve.NewNetwork(inputDim, cfg.HiddenCount, kind, cfg.HiddenCount, seed)
+func runFixedCell(label string, kind evolve.EdgeKind, hiddenCount int, cfg RunConfig, train, val, test []evolve.Sample, inputDim int, seed int64, budgetOps int64) CellResult {
+	net := evolve.NewNetwork(inputDim, hiddenCount, kind, hiddenCount, seed)
 	trainCfg := evolve.TrainConfig{LearningRate: cfg.LearningRate, Optimizer: cfg.Optimizer}
-	steps, err := net.TrainBudget(train, budgetOps, trainCfg)
+	steps, err := net.TrainBudgetEarlyStop(train, val, budgetOps, 50, trainCfg)
 	if err != nil {
 		panic(err)
 	}
 	return CellResult{
-		Label:            label,
-		EdgeKind:         kind,
-		Evolving:         false,
-		TrainLoss:        net.Loss(train, -1),
-		ValidationLoss:   net.Loss(val, -1),
-		TestLoss:         net.Loss(test, -1),
-		ActiveEdges:      net.ActiveEdges(),
-		ActiveHidden:     net.ActiveHiddenUnits(),
-		ActiveParameters: net.Parameters(),
-		Steps:            steps,
-		Compute:          net.Compute,
-		TotalOps:         net.Compute.TotalOps(),
+		Label:              label,
+		EdgeKind:           kind,
+		Evolving:           false,
+		HiddenCount:        hiddenCount,
+		TrainLoss:          net.Loss(train, -1),
+		ValidationLoss:     net.Loss(val, -1),
+		TestLoss:           net.Loss(test, -1),
+		ActiveEdges:        net.ActiveEdges(),
+		ActiveHidden:       net.ActiveHiddenUnits(),
+		ActiveParameters:   net.Parameters(),
+		FeatureActiveEdges: net.ActiveEdgesPerInput(),
+		Steps:              steps,
+		Compute:            net.Compute,
+		TotalOps:           net.Compute.TotalOps(),
 	}
 }
 
@@ -304,13 +353,14 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 		MeanTestLoss:         make(map[string]float64),
 		MeanTotalOps:         make(map[string]float64),
 		MeanActiveParameters: make(map[string]float64),
+		MeanFeatureEdges:     make(map[string][]float64),
 		Seeds:                make([]SeedBenchmark, 0, numSeeds),
 	}
 
-	fmt.Printf("Running 2x2 matched-compute benchmark: task=%s seeds=%d hidden=%d init_hidden=%d\n",
+	fmt.Printf("Running hardened 2x2 matched-compute benchmark: task=%s seeds=%d hidden=%d init_hidden=%d\n",
 		cfg.Task, numSeeds, cfg.HiddenCount, cfg.InitActiveHidden)
-	fmt.Printf("%-6s | %-12s | %-12s | %-12s | %-12s | %-10s\n",
-		"seed", "evolve_quad", "fixed_quad", "evolve_scal", "fixed_scal", "budget_ops")
+	fmt.Printf("%-5s | %-11s | %-11s | %-11s | %-11s | %-11s | %-11s\n",
+		"seed", "evolve_quad", "fix_quad_10", "fix_quad_in", "fix_scal_eq", "evolve_scal", "fix_scal_es")
 
 	for i := 0; i < numSeeds; i++ {
 		s := cfg.Seed + int64(i)
@@ -320,50 +370,75 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 		}
 
 		eq := runEvolvingCell("evolving_quadratic", evolve.EdgeQuadratic, cfg, train, val, test, inputDim, s)
-		fq := runFixedCell("fixed_quadratic", evolve.EdgeQuadratic, cfg, train, val, test, inputDim, s, eq.TotalOps)
+		fq := runFixedCell("fixed_quadratic", evolve.EdgeQuadratic, cfg.HiddenCount, cfg, train, val, test, inputDim, s, eq.TotalOps)
+		fqInit := runFixedCell("fixed_quadratic_init", evolve.EdgeQuadratic, cfg.InitActiveHidden, cfg, train, val, test, inputDim, s, eq.TotalOps)
+		fs := runFixedCell("fixed_scalar", evolve.EdgeScalar, cfg.HiddenCount, cfg, train, val, test, inputDim, s, eq.TotalOps)
 		es := runEvolvingCell("evolving_scalar", evolve.EdgeScalar, cfg, train, val, test, inputDim, s)
-		fs := runFixedCell("fixed_scalar", evolve.EdgeScalar, cfg, train, val, test, inputDim, s, eq.TotalOps)
+		fsMatched := runFixedCell("fixed_scalar_matched", evolve.EdgeScalar, cfg.HiddenCount, cfg, train, val, test, inputDim, s, es.TotalOps)
 
 		if eq.TestLoss < fq.TestLoss && eq.TotalOps <= fq.TotalOps {
 			summary.WinsVsFixedQuadratic++
 		}
+		if eq.TestLoss < fqInit.TestLoss && eq.TotalOps <= fqInit.TotalOps {
+			summary.WinsVsFixedQuadraticInit++
+		}
 		if eq.TestLoss < fs.TestLoss && eq.TotalOps <= fs.TotalOps {
 			summary.WinsVsFixedScalar++
 		}
-		if es.TestLoss < fs.TestLoss {
-			summary.EvolvingScalarVsFixed++
+		if es.TestLoss < fsMatched.TestLoss && es.TotalOps <= fsMatched.TotalOps {
+			summary.EvolvingScalarVsMatched++
 		}
 
-		for _, c := range []CellResult{eq, fq, es, fs} {
+		for _, c := range []CellResult{eq, fq, fqInit, fs, es, fsMatched} {
 			summary.MeanTestLoss[c.Label] += c.TestLoss / float64(numSeeds)
 			summary.MeanTotalOps[c.Label] += float64(c.TotalOps) / float64(numSeeds)
 			summary.MeanActiveParameters[c.Label] += float64(c.ActiveParameters) / float64(numSeeds)
+			if _, ok := summary.MeanFeatureEdges[c.Label]; !ok {
+				summary.MeanFeatureEdges[c.Label] = make([]float64, inputDim)
+			}
+			for d, cnt := range c.FeatureActiveEdges {
+				summary.MeanFeatureEdges[c.Label][d] += float64(cnt) / float64(numSeeds)
+			}
 		}
 
 		summary.Seeds = append(summary.Seeds, SeedBenchmark{
-			Seed:              s,
-			EvolvingQuadratic: eq,
-			FixedQuadratic:    fq,
-			EvolvingScalar:    es,
-			FixedScalar:       fs,
+			Seed:               s,
+			EvolvingQuadratic:  eq,
+			FixedQuadratic:     fq,
+			FixedQuadraticInit: fqInit,
+			FixedScalar:        fs,
+			EvolvingScalar:     es,
+			FixedScalarMatched: fsMatched,
 		})
 
-		fmt.Printf("%-6d | %.6f     | %.6f     | %.6f     | %.6f     | %d\n",
-			s, eq.TestLoss, fq.TestLoss, es.TestLoss, fs.TestLoss, eq.TotalOps)
+		fmt.Printf("%-5d | %.6f    | %.6f    | %.6f    | %.6f    | %.6f    | %.6f\n",
+			s, eq.TestLoss, fq.TestLoss, fqInit.TestLoss, fs.TestLoss, es.TestLoss, fsMatched.TestLoss)
 	}
 
 	summary.NamingCriterionMet = numSeeds >= 10 &&
 		summary.WinsVsFixedQuadratic >= 8 &&
+		summary.WinsVsFixedQuadraticInit >= 8 &&
 		summary.WinsVsFixedScalar >= 8
 
-	fmt.Println("\nSummary (mean test loss / mean active params / mean total ops):")
-	for _, label := range []string{"evolving_quadratic", "fixed_quadratic", "evolving_scalar", "fixed_scalar"} {
-		fmt.Printf("  %-20s test=%.6f  params=%.1f  ops=%.0f\n",
-			label, summary.MeanTestLoss[label], summary.MeanActiveParameters[label], summary.MeanTotalOps[label])
+	fmt.Println("\nSummary (mean test loss / mean active params / mean total ops / mean active edges per feature):")
+	order := []string{
+		"evolving_quadratic",
+		"fixed_quadratic",
+		"fixed_quadratic_init",
+		"fixed_scalar",
+		"evolving_scalar",
+		"fixed_scalar_matched",
 	}
-	fmt.Printf("Wins (evolving_quadratic vs fixed_quadratic at matched compute): %d/%d\n", summary.WinsVsFixedQuadratic, numSeeds)
-	fmt.Printf("Wins (evolving_quadratic vs fixed_scalar at matched compute):    %d/%d\n", summary.WinsVsFixedScalar, numSeeds)
-	fmt.Printf("Naming criterion met (>=8/10 vs both controls):                  %v\n", summary.NamingCriterionMet)
+	for _, label := range order {
+		fmt.Printf("  %-22s test=%.6f  params=%5.1f  ops=%9.0f  feat=%s\n",
+			label, summary.MeanTestLoss[label], summary.MeanActiveParameters[label], summary.MeanTotalOps[label],
+			formatFloatSlice(summary.MeanFeatureEdges[label]))
+	}
+	fmt.Printf("Wins (evolving_quadratic vs fixed_quadratic[H=%d] early-stopped):      %d/%d\n", cfg.HiddenCount, summary.WinsVsFixedQuadratic, numSeeds)
+	fmt.Printf("Wins (evolving_quadratic vs fixed_quadratic_init[H=%d] early-stopped): %d/%d\n", cfg.InitActiveHidden, summary.WinsVsFixedQuadraticInit, numSeeds)
+	fmt.Printf("Wins (evolving_quadratic vs fixed_scalar[H=%d] early-stopped):         %d/%d\n", cfg.HiddenCount, summary.WinsVsFixedScalar, numSeeds)
+	fmt.Printf("Wins (evolving_scalar vs fixed_scalar_matched at es.TotalOps):         %d/%d\n", summary.EvolvingScalarVsMatched, numSeeds)
+	fmt.Printf("Naming criterion met (>=8/10 vs all hardened controls):                %v\n", summary.NamingCriterionMet)
 
 	outPath := filepath.Join("runs", fmt.Sprintf("benchmark_%s.json", cfg.Task))
 	out, err := os.Create(outPath)
@@ -377,4 +452,15 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 		panic(err)
 	}
 	fmt.Printf("Artifact written to %s\n", outPath)
+}
+
+func formatFloatSlice(vals []float64) string {
+	out := "["
+	for i, v := range vals {
+		if i > 0 {
+			out += " "
+		}
+		out += fmt.Sprintf("%.1f", v)
+	}
+	return out + "]"
 }

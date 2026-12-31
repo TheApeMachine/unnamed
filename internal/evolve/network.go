@@ -256,6 +256,42 @@ func (n *Network) ActiveHiddenUnits() int {
 	return count
 }
 
+// ActiveEdgesPerInput returns the number of live active edges originating from
+// each input feature (counting only edges into hidden units with active output).
+func (n *Network) ActiveEdgesPerInput() []int {
+	counts := make([]int, n.InputCount)
+	out := n.outputNode()
+	for _, e := range n.Edges {
+		if !e.Active || e.From >= n.InputCount {
+			continue
+		}
+		if e.To == out || len(n.outEdges[e.To]) > 0 {
+			counts[e.From]++
+		}
+	}
+	return counts
+}
+
+// Snapshot captures network weights, topology flags, and biases for checkpointing.
+type Snapshot struct {
+	Edges  []Edge
+	Biases []float64
+}
+
+func (n *Network) Snapshot() Snapshot {
+	edges := make([]Edge, len(n.Edges))
+	copy(edges, n.Edges)
+	biases := make([]float64, len(n.Biases))
+	copy(biases, n.Biases)
+	return Snapshot{Edges: edges, Biases: biases}
+}
+
+func (n *Network) Restore(s Snapshot) {
+	copy(n.Edges, s.Edges)
+	copy(n.Biases, s.Biases)
+	n.rebuildAdjacency()
+}
+
 func (n *Network) Parameters() int {
 	perEdge := 2
 	if n.EdgeKind == EdgeScalar {

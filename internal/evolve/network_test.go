@@ -256,3 +256,81 @@ func TestDeterministicReproducibility(t *testing.T) {
 		t.Fatalf("non-deterministic run: (%v, %d, %d) vs (%v, %d, %d)", l1, e1, o1, l2, e2, o2)
 	}
 }
+
+func TestFoldConstantHiddenUnit(t *testing.T) {
+	n := NewNetwork(2, 3, EdgeQuadratic, 3, 21)
+	n.Biases[2] = 0.7 // hidden unit 0 has non-zero bias
+	n.Biases[n.outputNode()] = -0.1
+
+	// Deactivate all incoming edges to hidden unit 0 (node 2) so it computes a pure constant.
+	for i := range n.Edges {
+		if n.Edges[i].To == 2 {
+			n.Edges[i].Active = false
+		}
+	}
+	n.rebuildAdjacency()
+
+	samples := []Sample{
+		{X: []float64{0.5, -0.3}, Y: 0.2},
+		{X: []float64{-0.9, 0.8}, Y: -0.4},
+	}
+	beforePreds := make([]float64, len(samples))
+	for i, s := range samples {
+		p, err := n.Forward(s.X, -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		beforePreds[i] = p
+	}
+
+	ev, ok := n.foldConstantHiddenUnit(2, n.Loss(samples, -1))
+	if !ok || ev.Kind != "fold_constant_unit" {
+		t.Fatalf("expected fold_constant_unit event, got ok=%v ev=%+v", ok, ev)
+	}
+	if len(n.outEdges[2]) != 0 {
+		t.Fatalf("expected hidden node 2 to have 0 outgoing edges after fold, got %d", len(n.outEdges[2]))
+	}
+	for i, s := range samples {
+		after, err := n.Forward(s.X, -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if math.Abs(after-beforePreds[i]) > 1e-12 {
+			t.Fatalf("sample %d prediction changed after folding: before=%.12f after=%.12f", i, beforePreds[i], after)
+		}
+	}
+}
+
+func TestGradientGuidedEdgeRegrowth(t *testing.T) {
+	// 2 inputs, 2 active hidden units. Input 0 is always 0 (zero gradient), input 1 is 1.0 (non-zero gradient).
+	n := NewNetwork(2, 2, EdgeQuadratic, 2, 33)
+	// Disable both incoming edges to hidden unit 0 (node 2): edge 0 (from input 0) and edge 1 (from input 1).
+	edgeFrom0, edgeFrom1 := -1, -1
+	for i, e := range n.Edges {
+		if e.To == 2 && e.From == 0 {
+			edgeFrom0 = i
+			n.Edges[i].Active = false
+		}
+		if e.To == 2 && e.From == 1 {
+			edgeFrom1 = i
+			n.Edges[i].Active = false
+		}
+	}
+	n.rebuildAdjacency()
+
+	val := []Sample{
+		{X: []float64{0.0, 1.0}, Y: 1.5},
+		{X: []float64{0.0, 0.8}, Y: 1.2},
+	}
+	before := n.Loss(val, -1)
+	ev, ok := n.regrowFunctionPreserving(val, before)
+	if !ok || ev.Kind != "regrow_edge" {
+		t.Fatalf("expected regrow_edge event, got ok=%v ev=%+v", ok, ev)
+	}
+	if ev.Edge != edgeFrom1 {
+		t.Fatalf("expected gradient-guided regrowth to pick edge %d (input 1), got edge %d (input 0 is %d)", edgeFrom1, ev.Edge, edgeFrom0)
+	}
+	if math.Abs(ev.After-ev.Before) > 1e-12 {
+		t.Fatalf("edge regrowth was not function-preserving: before=%.12f after=%.12f", ev.Before, ev.After)
+	}
+}

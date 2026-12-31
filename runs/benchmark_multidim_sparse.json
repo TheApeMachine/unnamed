@@ -13,29 +13,87 @@
     "dataset_size": 1000,
     "rel_tolerance": 0.01,
     "plateau_threshold": 0.01,
+    "max_prune_fraction": 0.25,
     "seed": 7
   },
   "num_seeds": 10,
-  "wins_vs_fixed_quadratic": 7,
-  "wins_vs_fixed_scalar": 6,
-  "evolving_scalar_wins_vs_fixed_scalar": 0,
+  "wins_vs_fixed_quadratic": 4,
+  "wins_vs_fixed_quadratic_init": 6,
+  "wins_vs_fixed_scalar": 8,
+  "evolving_scalar_wins_vs_fixed_scalar_matched": 10,
   "mean_test_loss": {
-    "evolving_quadratic": 0.0031199713861321476,
-    "evolving_scalar": 0.005206064117165988,
-    "fixed_quadratic": 0.0032618987655903113,
-    "fixed_scalar": 0.003301954697554627
+    "evolving_quadratic": 0.0033385388957646537,
+    "evolving_scalar": 0.0068677185260745425,
+    "fixed_quadratic": 0.0032721628138864343,
+    "fixed_quadratic_init": 0.0033282523332406047,
+    "fixed_scalar": 0.00383212432151039,
+    "fixed_scalar_matched": 0.02254206998163335
   },
   "mean_total_ops": {
-    "evolving_quadratic": 406438760,
-    "evolving_scalar": 172927140,
-    "fixed_quadratic": 406747533,
-    "fixed_scalar": 406577661
+    "evolving_quadratic": 400141180,
+    "evolving_scalar": 176853620,
+    "fixed_quadratic": 400380903,
+    "fixed_quadratic_init": 400357377,
+    "fixed_scalar": 400324281,
+    "fixed_scalar_matched": 177010464
   },
   "mean_active_parameters": {
-    "evolving_quadratic": 78.2,
-    "evolving_scalar": 23.7,
+    "evolving_quadratic": 76.6,
+    "evolving_scalar": 25.1,
     "fixed_quadratic": 150.99999999999997,
-    "fixed_scalar": 80.99999999999999
+    "fixed_quadratic_init": 90.99999999999999,
+    "fixed_scalar": 80.99999999999999,
+    "fixed_scalar_matched": 80.99999999999999
+  },
+  "mean_feature_active_edges": {
+    "evolving_quadratic": [
+      5.899999999999999,
+      5.999999999999999,
+      5.799999999999999,
+      3.6999999999999997,
+      3.8999999999999995,
+      3.5
+    ],
+    "evolving_scalar": [
+      3.4,
+      4.2,
+      3.6999999999999997,
+      0.2,
+      0.8,
+      0.4
+    ],
+    "fixed_quadratic": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "fixed_quadratic_init": [
+      5.999999999999999,
+      5.999999999999999,
+      5.999999999999999,
+      5.999999999999999,
+      5.999999999999999,
+      5.999999999999999
+    ],
+    "fixed_scalar": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "fixed_scalar_matched": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ]
   },
   "naming_criterion_met": false,
   "seeds": [
@@ -45,73 +103,163 @@
         "label": "evolving_quadratic",
         "edge_kind": "quadratic",
         "evolving": true,
-        "train_loss": 0.0025180705308297606,
-        "validation_loss": 0.0026949190128164047,
-        "test_loss": 0.0029981431347739394,
-        "active_edges": 41,
-        "active_hidden": 7,
-        "active_parameters": 90,
-        "steps": 1320,
+        "hidden_count": 10,
+        "train_loss": 0.0027655831678576517,
+        "validation_loss": 0.002707543759913238,
+        "test_loss": 0.0030042268774852043,
+        "active_edges": 36,
+        "active_hidden": 6,
+        "active_parameters": 79,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          4,
+          4,
+          4
+        ],
+        "steps": 1400,
         "compute": {
-          "train_ops": 344176000,
-          "recovery_ops": 34946400,
-          "evolve_ops": 23772200
+          "train_ops": 365482000,
+          "recovery_ops": 60627600,
+          "evolve_ops": 10802400
         },
-        "total_ops": 402894600
+        "total_ops": 436912000
       },
       "fixed_quadratic": {
         "label": "fixed_quadratic",
         "edge_kind": "quadratic",
         "evolving": false,
-        "train_loss": 0.0022921084875038187,
-        "validation_loss": 0.003002482420949839,
-        "test_loss": 0.0030709680063127575,
+        "hidden_count": 10,
+        "train_loss": 0.002438304479150352,
+        "validation_loss": 0.0030201934174495077,
+        "test_loss": 0.00301895106329838,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 151,
-        "steps": 767,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 829,
         "compute": {
-          "train_ops": 402912770,
+          "train_ops": 435481990,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1630800
         },
-        "total_ops": 402912770
+        "total_ops": 437112790
       },
-      "evolving_scalar": {
-        "label": "evolving_scalar",
-        "edge_kind": "scalar",
-        "evolving": true,
-        "train_loss": 0.0057812609367923,
-        "validation_loss": 0.005069366697932159,
-        "test_loss": 0.004295039438517196,
-        "active_edges": 14,
+      "fixed_quadratic_init": {
+        "label": "fixed_quadratic_init",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "hidden_count": 6,
+        "train_loss": 0.002643835762498231,
+        "validation_loss": 0.0027290548901047367,
+        "test_loss": 0.003155985951127534,
+        "active_edges": 42,
         "active_hidden": 6,
-        "active_parameters": 21,
-        "steps": 1320,
+        "active_parameters": 91,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "steps": 1379,
         "compute": {
-          "train_ops": 137416000,
-          "recovery_ops": 11235200,
-          "evolve_ops": 21061800
+          "train_ops": 435639890,
+          "recovery_ops": 0,
+          "evolve_ops": 1583400
         },
-        "total_ops": 169713000
+        "total_ops": 437223290
       },
       "fixed_scalar": {
         "label": "fixed_scalar",
         "edge_kind": "scalar",
         "evolving": false,
-        "train_loss": 0.002741190836751561,
-        "validation_loss": 0.0029612959389312184,
-        "test_loss": 0.0030149292569374513,
+        "hidden_count": 10,
+        "train_loss": 0.0034671028499735166,
+        "validation_loss": 0.003710621786957871,
+        "test_loss": 0.0035939370540960204,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 81,
-        "steps": 1546,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 1671,
         "compute": {
-          "train_ops": 402903060,
+          "train_ops": 435479310,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1701000
         },
-        "total_ops": 402903060
+        "total_ops": 437180310
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "hidden_count": 10,
+        "train_loss": 0.0068065976337069985,
+        "validation_loss": 0.005746509739539726,
+        "test_loss": 0.004859514608376333,
+        "active_edges": 18,
+        "active_hidden": 6,
+        "active_parameters": 25,
+        "feature_active_edges": [
+          2,
+          4,
+          4,
+          0,
+          2,
+          0
+        ],
+        "steps": 1360,
+        "compute": {
+          "train_ops": 152840000,
+          "recovery_ops": 18000800,
+          "evolve_ops": 3901400
+        },
+        "total_ops": 174742200
+      },
+      "fixed_scalar_matched": {
+        "label": "fixed_scalar_matched",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "hidden_count": 10,
+        "train_loss": 0.0170314044701282,
+        "validation_loss": 0.017895169664364344,
+        "test_loss": 0.016582947632907533,
+        "active_edges": 70,
+        "active_hidden": 10,
+        "active_parameters": 81,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 668,
+        "compute": {
+          "train_ops": 174087480,
+          "recovery_ops": 0,
+          "evolve_ops": 729000
+        },
+        "total_ops": 174816480
       }
     },
     {
@@ -120,73 +268,163 @@
         "label": "evolving_quadratic",
         "edge_kind": "quadratic",
         "evolving": true,
-        "train_loss": 0.0023112041182940944,
-        "validation_loss": 0.0028989686029411697,
-        "test_loss": 0.0030280868786633306,
-        "active_edges": 39,
+        "hidden_count": 10,
+        "train_loss": 0.002447879764675942,
+        "validation_loss": 0.003078023750800469,
+        "test_loss": 0.003186477317080905,
+        "active_edges": 38,
         "active_hidden": 6,
-        "active_parameters": 85,
-        "steps": 1240,
+        "active_parameters": 83,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          5,
+          5,
+          4
+        ],
+        "steps": 1320,
         "compute": {
-          "train_ops": 364644000,
-          "recovery_ops": 11914000,
-          "evolve_ops": 16599800
+          "train_ops": 363440000,
+          "recovery_ops": 35742000,
+          "evolve_ops": 10421400
         },
-        "total_ops": 393157800
+        "total_ops": 409603400
       },
       "fixed_quadratic": {
         "label": "fixed_quadratic",
         "edge_kind": "quadratic",
         "evolving": false,
-        "train_loss": 0.0021026905234000654,
-        "validation_loss": 0.0028414428844866627,
-        "test_loss": 0.003211743486843919,
+        "hidden_count": 10,
+        "train_loss": 0.0022308503532797036,
+        "validation_loss": 0.0029754819901210068,
+        "test_loss": 0.003159842838993967,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 151,
-        "steps": 749,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 777,
         "compute": {
-          "train_ops": 393457190,
+          "train_ops": 408165870,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1540200
         },
-        "total_ops": 393457190
+        "total_ops": 409706070
       },
-      "evolving_scalar": {
-        "label": "evolving_scalar",
-        "edge_kind": "scalar",
-        "evolving": true,
-        "train_loss": 0.004420326026846023,
-        "validation_loss": 0.005038168821000295,
-        "test_loss": 0.004926472597499432,
-        "active_edges": 23,
-        "active_hidden": 7,
-        "active_parameters": 31,
-        "steps": 1400,
+      "fixed_quadratic_init": {
+        "label": "fixed_quadratic_init",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "hidden_count": 6,
+        "train_loss": 0.002412793170444375,
+        "validation_loss": 0.0030911965711169056,
+        "test_loss": 0.0032660023775015045,
+        "active_edges": 42,
+        "active_hidden": 6,
+        "active_parameters": 91,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "steps": 1293,
         "compute": {
-          "train_ops": 146092000,
-          "recovery_ops": 21463600,
-          "evolve_ops": 21067000
+          "train_ops": 408471630,
+          "recovery_ops": 0,
+          "evolve_ops": 1474200
         },
-        "total_ops": 188622600
+        "total_ops": 409945830
       },
       "fixed_scalar": {
         "label": "fixed_scalar",
         "edge_kind": "scalar",
         "evolving": false,
-        "train_loss": 0.002464694054131294,
-        "validation_loss": 0.0030840282467664167,
-        "test_loss": 0.003154661344099026,
+        "hidden_count": 10,
+        "train_loss": 0.002764279055263543,
+        "validation_loss": 0.003423784858989969,
+        "test_loss": 0.003329843653998943,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 81,
-        "steps": 1509,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 1566,
         "compute": {
-          "train_ops": 393260490,
+          "train_ops": 408115260,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1603800
         },
-        "total_ops": 393260490
+        "total_ops": 409719060
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "hidden_count": 10,
+        "train_loss": 0.006487313002225097,
+        "validation_loss": 0.006155790081019238,
+        "test_loss": 0.007477575825748154,
+        "active_edges": 21,
+        "active_hidden": 6,
+        "active_parameters": 28,
+        "feature_active_edges": [
+          3,
+          6,
+          5,
+          0,
+          1,
+          0
+        ],
+        "steps": 1400,
+        "compute": {
+          "train_ops": 159588000,
+          "recovery_ops": 23609600,
+          "evolve_ops": 4331200
+        },
+        "total_ops": 187528800
+      },
+      "fixed_scalar_matched": {
+        "label": "fixed_scalar_matched",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "hidden_count": 10,
+        "train_loss": 0.016543292855903828,
+        "validation_loss": 0.01608008579392495,
+        "test_loss": 0.020165403877756692,
+        "active_edges": 70,
+        "active_hidden": 10,
+        "active_parameters": 81,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 717,
+        "compute": {
+          "train_ops": 186857370,
+          "recovery_ops": 0,
+          "evolve_ops": 777600
+        },
+        "total_ops": 187634970
       }
     },
     {
@@ -195,73 +433,163 @@
         "label": "evolving_quadratic",
         "edge_kind": "quadratic",
         "evolving": true,
-        "train_loss": 0.002474782813357038,
-        "validation_loss": 0.003098815820163452,
-        "test_loss": 0.0030465488778385363,
-        "active_edges": 31,
+        "hidden_count": 10,
+        "train_loss": 0.0028123145689318055,
+        "validation_loss": 0.0034898293628940593,
+        "test_loss": 0.003530117496240941,
+        "active_edges": 34,
         "active_hidden": 6,
-        "active_parameters": 69,
-        "steps": 1280,
+        "active_parameters": 75,
+        "feature_active_edges": [
+          5,
+          6,
+          5,
+          5,
+          4,
+          3
+        ],
+        "steps": 1360,
         "compute": {
-          "train_ops": 329728000,
-          "recovery_ops": 20697600,
-          "evolve_ops": 26955000
+          "train_ops": 348992000,
+          "recovery_ops": 44525600,
+          "evolve_ops": 9630200
         },
-        "total_ops": 377380600
+        "total_ops": 403147800
       },
       "fixed_quadratic": {
         "label": "fixed_quadratic",
         "edge_kind": "quadratic",
         "evolving": false,
-        "train_loss": 0.0021394771564241005,
-        "validation_loss": 0.003241143540457446,
-        "test_loss": 0.0030488905749193277,
+        "hidden_count": 10,
+        "train_loss": 0.0022298624104188642,
+        "validation_loss": 0.0032558965197973778,
+        "test_loss": 0.003170316034432984,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 151,
-        "steps": 719,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 765,
         "compute": {
-          "train_ops": 377697890,
+          "train_ops": 401862150,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1540200
         },
-        "total_ops": 377697890
+        "total_ops": 403402350
       },
-      "evolving_scalar": {
-        "label": "evolving_scalar",
-        "edge_kind": "scalar",
-        "evolving": true,
-        "train_loss": 0.0033958481438610046,
-        "validation_loss": 0.003983387032043907,
-        "test_loss": 0.0036210225513290993,
-        "active_edges": 18,
+      "fixed_quadratic_init": {
+        "label": "fixed_quadratic_init",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "hidden_count": 6,
+        "train_loss": 0.002396284132570475,
+        "validation_loss": 0.002963457712093562,
+        "test_loss": 0.002980404312636102,
+        "active_edges": 42,
         "active_hidden": 6,
-        "active_parameters": 25,
-        "steps": 1360,
+        "active_parameters": 91,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "steps": 1272,
         "compute": {
-          "train_ops": 147056000,
-          "recovery_ops": 16844000,
-          "evolve_ops": 20463800
+          "train_ops": 401837520,
+          "recovery_ops": 0,
+          "evolve_ops": 1474200
         },
-        "total_ops": 184363800
+        "total_ops": 403311720
       },
       "fixed_scalar": {
         "label": "fixed_scalar",
         "edge_kind": "scalar",
         "evolving": false,
-        "train_loss": 0.0027201148434209733,
-        "validation_loss": 0.003544406656385951,
-        "test_loss": 0.0030453440569627056,
+        "hidden_count": 10,
+        "train_loss": 0.0031692633172657582,
+        "validation_loss": 0.004004212280634028,
+        "test_loss": 0.0033020713329334384,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 81,
-        "steps": 1449,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 1542,
         "compute": {
-          "train_ops": 377623890,
+          "train_ops": 401860620,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1555200
         },
-        "total_ops": 377623890
+        "total_ops": 403415820
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "hidden_count": 10,
+        "train_loss": 0.0052058020459127205,
+        "validation_loss": 0.005952902593396403,
+        "test_loss": 0.005332873770099935,
+        "active_edges": 23,
+        "active_hidden": 6,
+        "active_parameters": 30,
+        "feature_active_edges": [
+          4,
+          4,
+          5,
+          2,
+          0,
+          2
+        ],
+        "steps": 1400,
+        "compute": {
+          "train_ops": 160552000,
+          "recovery_ops": 23995200,
+          "evolve_ops": 4294800
+        },
+        "total_ops": 188842000
+      },
+      "fixed_scalar_matched": {
+        "label": "fixed_scalar_matched",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "hidden_count": 10,
+        "train_loss": 0.019987115294602623,
+        "validation_loss": 0.025232257016742487,
+        "test_loss": 0.02333922208480826,
+        "active_edges": 70,
+        "active_hidden": 10,
+        "active_parameters": 81,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 722,
+        "compute": {
+          "train_ops": 188160420,
+          "recovery_ops": 0,
+          "evolve_ops": 777600
+        },
+        "total_ops": 188938020
       }
     },
     {
@@ -270,73 +598,163 @@
         "label": "evolving_quadratic",
         "edge_kind": "quadratic",
         "evolving": true,
-        "train_loss": 0.0023524772993566093,
-        "validation_loss": 0.002997476866865705,
-        "test_loss": 0.0028795934067183853,
-        "active_edges": 36,
-        "active_hidden": 7,
-        "active_parameters": 80,
-        "steps": 1360,
+        "hidden_count": 10,
+        "train_loss": 0.0027237451869876438,
+        "validation_loss": 0.0032554094664819138,
+        "test_loss": 0.003190007935405751,
+        "active_edges": 35,
+        "active_hidden": 6,
+        "active_parameters": 77,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          4,
+          3,
+          4
+        ],
+        "steps": 1320,
         "compute": {
-          "train_ops": 342606000,
-          "recovery_ops": 44620000,
-          "evolve_ops": 32119000
+          "train_ops": 351400000,
+          "recovery_ops": 33574800,
+          "evolve_ops": 9646600
         },
-        "total_ops": 419345000
+        "total_ops": 394621400
       },
       "fixed_quadratic": {
         "label": "fixed_quadratic",
         "edge_kind": "quadratic",
         "evolving": false,
-        "train_loss": 0.0023258476112787206,
-        "validation_loss": 0.0033009242187834248,
-        "test_loss": 0.0033129339322480063,
+        "hidden_count": 10,
+        "train_loss": 0.002594442686481371,
+        "validation_loss": 0.0031573623923059984,
+        "test_loss": 0.003327716068217392,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 151,
-        "steps": 799,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 749,
         "compute": {
-          "train_ops": 419722690,
+          "train_ops": 393457190,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1449600
         },
-        "total_ops": 419722690
+        "total_ops": 394906790
       },
-      "evolving_scalar": {
-        "label": "evolving_scalar",
-        "edge_kind": "scalar",
-        "evolving": true,
-        "train_loss": 0.006025704437763031,
-        "validation_loss": 0.006860616603375152,
-        "test_loss": 0.007084843230937655,
-        "active_edges": 12,
-        "active_hidden": 5,
-        "active_parameters": 18,
-        "steps": 1240,
+      "fixed_quadratic_init": {
+        "label": "fixed_quadratic_init",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "hidden_count": 6,
+        "train_loss": 0.002694435782222789,
+        "validation_loss": 0.003339205477622943,
+        "test_loss": 0.003177779505929463,
+        "active_edges": 42,
+        "active_hidden": 6,
+        "active_parameters": 91,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "steps": 1245,
         "compute": {
-          "train_ops": 123460000,
-          "recovery_ops": 3031200,
-          "evolve_ops": 20844000
+          "train_ops": 393307950,
+          "recovery_ops": 0,
+          "evolve_ops": 1419600
         },
-        "total_ops": 147335200
+        "total_ops": 394727550
       },
       "fixed_scalar": {
         "label": "fixed_scalar",
         "edge_kind": "scalar",
         "evolving": false,
-        "train_loss": 0.0026640347572303934,
-        "validation_loss": 0.003620888160293773,
-        "test_loss": 0.00349846981683939,
+        "hidden_count": 10,
+        "train_loss": 0.0031540861559766348,
+        "validation_loss": 0.003990027249567341,
+        "test_loss": 0.0036710310126790357,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 81,
-        "steps": 1610,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 1509,
         "compute": {
-          "train_ops": 419582100,
+          "train_ops": 393260490,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1555200
         },
-        "total_ops": 419582100
+        "total_ops": 394815690
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "hidden_count": 10,
+        "train_loss": 0.0053180291077147,
+        "validation_loss": 0.00599723929700617,
+        "test_loss": 0.005767346574574145,
+        "active_edges": 14,
+        "active_hidden": 5,
+        "active_parameters": 20,
+        "feature_active_edges": [
+          3,
+          3,
+          3,
+          0,
+          0,
+          0
+        ],
+        "steps": 1400,
+        "compute": {
+          "train_ops": 138884000,
+          "recovery_ops": 18433600,
+          "evolve_ops": 3258000
+        },
+        "total_ops": 160575600
+      },
+      "fixed_scalar_matched": {
+        "label": "fixed_scalar_matched",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "hidden_count": 10,
+        "train_loss": 0.0183395347475556,
+        "validation_loss": 0.02097428728558841,
+        "test_loss": 0.020716570430358634,
+        "active_edges": 70,
+        "active_hidden": 10,
+        "active_parameters": 81,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 614,
+        "compute": {
+          "train_ops": 160014540,
+          "recovery_ops": 0,
+          "evolve_ops": 680400
+        },
+        "total_ops": 160694940
       }
     },
     {
@@ -345,73 +763,163 @@
         "label": "evolving_quadratic",
         "edge_kind": "quadratic",
         "evolving": true,
-        "train_loss": 0.0021326165539682033,
-        "validation_loss": 0.002936991066759713,
-        "test_loss": 0.0033676153249510045,
-        "active_edges": 41,
-        "active_hidden": 7,
-        "active_parameters": 90,
-        "steps": 1400,
+        "hidden_count": 10,
+        "train_loss": 0.0023359704528967806,
+        "validation_loss": 0.0030536700260861568,
+        "test_loss": 0.0034678564562622433,
+        "active_edges": 37,
+        "active_hidden": 6,
+        "active_parameters": 81,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          5,
+          5,
+          3
+        ],
+        "steps": 1360,
         "compute": {
-          "train_ops": 371136000,
-          "recovery_ops": 61758400,
-          "evolve_ops": 27021000
+          "train_ops": 365848000,
+          "recovery_ops": 47174400,
+          "evolve_ops": 10653200
         },
-        "total_ops": 459915400
+        "total_ops": 423675600
       },
       "fixed_quadratic": {
         "label": "fixed_quadratic",
         "edge_kind": "quadratic",
         "evolving": false,
-        "train_loss": 0.0018450047508587317,
-        "validation_loss": 0.002857065480928107,
-        "test_loss": 0.0037274044573979313,
+        "hidden_count": 10,
+        "train_loss": 0.0020687665146729667,
+        "validation_loss": 0.0028303572707605645,
+        "test_loss": 0.003641025715532302,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 151,
-        "steps": 876,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 804,
         "compute": {
-          "train_ops": 460171560,
+          "train_ops": 422349240,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1630800
         },
-        "total_ops": 460171560
+        "total_ops": 423980040
       },
-      "evolving_scalar": {
-        "label": "evolving_scalar",
-        "edge_kind": "scalar",
-        "evolving": true,
-        "train_loss": 0.0045947504201467185,
-        "validation_loss": 0.00574587138283314,
-        "test_loss": 0.0061237091213125336,
-        "active_edges": 16,
+      "fixed_quadratic_init": {
+        "label": "fixed_quadratic_init",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "hidden_count": 6,
+        "train_loss": 0.002266704684388395,
+        "validation_loss": 0.002958006426210863,
+        "test_loss": 0.003359792445188749,
+        "active_edges": 42,
         "active_hidden": 6,
-        "active_parameters": 23,
-        "steps": 1360,
+        "active_parameters": 91,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "steps": 1337,
         "compute": {
-          "train_ops": 146574000,
-          "recovery_ops": 16554800,
-          "evolve_ops": 21079400
+          "train_ops": 422371670,
+          "recovery_ops": 0,
+          "evolve_ops": 1528800
         },
-        "total_ops": 184208200
+        "total_ops": 423900470
       },
       "fixed_scalar": {
         "label": "fixed_scalar",
         "edge_kind": "scalar",
         "evolving": false,
-        "train_loss": 0.002227790870497104,
-        "validation_loss": 0.0032054922490298925,
-        "test_loss": 0.0032946394532927825,
+        "hidden_count": 10,
+        "train_loss": 0.0024118767507358262,
+        "validation_loss": 0.0033108388555832206,
+        "test_loss": 0.0034545784387764854,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 81,
-        "steps": 1765,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 1620,
         "compute": {
-          "train_ops": 459976650,
+          "train_ops": 422188200,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1652400
         },
-        "total_ops": 459976650
+        "total_ops": 423840600
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "hidden_count": 10,
+        "train_loss": 0.005846760576098893,
+        "validation_loss": 0.0072951834339604026,
+        "test_loss": 0.008569362891794942,
+        "active_edges": 18,
+        "active_hidden": 6,
+        "active_parameters": 25,
+        "feature_active_edges": [
+          3,
+          5,
+          4,
+          0,
+          0,
+          0
+        ],
+        "steps": 1400,
+        "compute": {
+          "train_ops": 155250000,
+          "recovery_ops": 22452800,
+          "evolve_ops": 4105600
+        },
+        "total_ops": 181808400
+      },
+      "fixed_scalar_matched": {
+        "label": "fixed_scalar_matched",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "hidden_count": 10,
+        "train_loss": 0.0171357432653436,
+        "validation_loss": 0.022094057226506817,
+        "test_loss": 0.022966009095635488,
+        "active_edges": 70,
+        "active_hidden": 10,
+        "active_parameters": 81,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 696,
+        "compute": {
+          "train_ops": 181384560,
+          "recovery_ops": 0,
+          "evolve_ops": 729000
+        },
+        "total_ops": 182113560
       }
     },
     {
@@ -420,73 +928,163 @@
         "label": "evolving_quadratic",
         "edge_kind": "quadratic",
         "evolving": true,
-        "train_loss": 0.002123784543707426,
-        "validation_loss": 0.002786144116330049,
-        "test_loss": 0.002663380986345891,
-        "active_edges": 34,
+        "hidden_count": 10,
+        "train_loss": 0.002366947508192106,
+        "validation_loss": 0.0033830593739158916,
+        "test_loss": 0.0030574474096641685,
+        "active_edges": 36,
         "active_hidden": 6,
-        "active_parameters": 75,
-        "steps": 1320,
+        "active_parameters": 79,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          5,
+          4,
+          3
+        ],
+        "steps": 1280,
         "compute": {
-          "train_ops": 347788000,
-          "recovery_ops": 32852400,
-          "evolve_ops": 23959400
+          "train_ops": 352604000,
+          "recovery_ops": 22864800,
+          "evolve_ops": 9781800
         },
-        "total_ops": 404599800
+        "total_ops": 385250600
       },
       "fixed_quadratic": {
         "label": "fixed_quadratic",
         "edge_kind": "quadratic",
         "evolving": false,
-        "train_loss": 0.0018276625273635097,
-        "validation_loss": 0.002890302165647705,
-        "test_loss": 0.0026138761257548733,
+        "hidden_count": 10,
+        "train_loss": 0.001971066034122006,
+        "validation_loss": 0.0027714732484230005,
+        "test_loss": 0.002708165480253762,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 151,
-        "steps": 771,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 731,
         "compute": {
-          "train_ops": 405014010,
+          "train_ops": 384001610,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1449600
         },
-        "total_ops": 405014010
+        "total_ops": 385451210
       },
-      "evolving_scalar": {
-        "label": "evolving_scalar",
-        "edge_kind": "scalar",
-        "evolving": true,
-        "train_loss": 0.004558449710775678,
-        "validation_loss": 0.0048089365750894454,
-        "test_loss": 0.005071108713823226,
-        "active_edges": 13,
-        "active_hidden": 5,
-        "active_parameters": 19,
-        "steps": 1320,
+      "fixed_quadratic_init": {
+        "label": "fixed_quadratic_init",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "hidden_count": 6,
+        "train_loss": 0.0023611680483961446,
+        "validation_loss": 0.003618435406219732,
+        "test_loss": 0.0030363066919430527,
+        "active_edges": 42,
+        "active_hidden": 6,
+        "active_parameters": 91,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "steps": 1216,
         "compute": {
-          "train_ops": 131402000,
-          "recovery_ops": 10585600,
-          "evolve_ops": 21084200
+          "train_ops": 384146560,
+          "recovery_ops": 0,
+          "evolve_ops": 1419600
         },
-        "total_ops": 163071800
+        "total_ops": 385566160
       },
       "fixed_scalar": {
         "label": "fixed_scalar",
         "edge_kind": "scalar",
         "evolving": false,
-        "train_loss": 0.0023359130505981405,
-        "validation_loss": 0.00293406868451362,
-        "test_loss": 0.0033004225691818157,
+        "hidden_count": 10,
+        "train_loss": 0.002947310424479797,
+        "validation_loss": 0.003890224989925577,
+        "test_loss": 0.003940791182139529,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 81,
-        "steps": 1553,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 1473,
         "compute": {
-          "train_ops": 404727330,
+          "train_ops": 383878530,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1506600
         },
-        "total_ops": 404727330
+        "total_ops": 385385130
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "hidden_count": 10,
+        "train_loss": 0.00760752412522587,
+        "validation_loss": 0.009539199951726257,
+        "test_loss": 0.009184165451796624,
+        "active_edges": 14,
+        "active_hidden": 5,
+        "active_parameters": 20,
+        "feature_active_edges": [
+          3,
+          3,
+          3,
+          0,
+          0,
+          0
+        ],
+        "steps": 1400,
+        "compute": {
+          "train_ops": 150912000,
+          "recovery_ops": 20839200,
+          "evolve_ops": 3832600
+        },
+        "total_ops": 175583800
+      },
+      "fixed_scalar_matched": {
+        "label": "fixed_scalar_matched",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "hidden_count": 10,
+        "train_loss": 0.020374410041129165,
+        "validation_loss": 0.0293970376439378,
+        "test_loss": 0.027003115677016437,
+        "active_edges": 70,
+        "active_hidden": 10,
+        "active_parameters": 81,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 672,
+        "compute": {
+          "train_ops": 175129920,
+          "recovery_ops": 0,
+          "evolve_ops": 729000
+        },
+        "total_ops": 175858920
       }
     },
     {
@@ -495,73 +1093,163 @@
         "label": "evolving_quadratic",
         "edge_kind": "quadratic",
         "evolving": true,
-        "train_loss": 0.0026086298215183402,
-        "validation_loss": 0.0031839548387197574,
-        "test_loss": 0.0029813332323734083,
-        "active_edges": 24,
+        "hidden_count": 10,
+        "train_loss": 0.002677814512417356,
+        "validation_loss": 0.003447667673088993,
+        "test_loss": 0.003041062155103054,
+        "active_edges": 29,
         "active_hidden": 6,
-        "active_parameters": 55,
-        "steps": 1320,
+        "active_parameters": 65,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          0,
+          3,
+          2
+        ],
+        "steps": 1360,
         "compute": {
-          "train_ops": 303240000,
-          "recovery_ops": 26591600,
-          "evolve_ops": 32731200
+          "train_ops": 332136000,
+          "recovery_ops": 41154400,
+          "evolve_ops": 8685600
         },
-        "total_ops": 362562800
+        "total_ops": 381976000
       },
       "fixed_quadratic": {
         "label": "fixed_quadratic",
         "edge_kind": "quadratic",
         "evolving": false,
-        "train_loss": 0.0021601851019769397,
-        "validation_loss": 0.0034110215408738086,
-        "test_loss": 0.003156852144601007,
+        "hidden_count": 10,
+        "train_loss": 0.002353127651143472,
+        "validation_loss": 0.0034625406570109956,
+        "test_loss": 0.00318684334328501,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 151,
-        "steps": 691,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 725,
         "compute": {
-          "train_ops": 362989210,
+          "train_ops": 380849750,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1449600
         },
-        "total_ops": 362989210
+        "total_ops": 382299350
       },
-      "evolving_scalar": {
-        "label": "evolving_scalar",
-        "edge_kind": "scalar",
-        "evolving": true,
-        "train_loss": 0.004941406842465898,
-        "validation_loss": 0.005271252060778804,
-        "test_loss": 0.004422151007237283,
-        "active_edges": 23,
-        "active_hidden": 7,
-        "active_parameters": 31,
-        "steps": 1320,
+      "fixed_quadratic_init": {
+        "label": "fixed_quadratic_init",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "hidden_count": 6,
+        "train_loss": 0.0026541271278814173,
+        "validation_loss": 0.003430741975318992,
+        "test_loss": 0.0031261245163501554,
+        "active_edges": 42,
+        "active_hidden": 6,
+        "active_parameters": 91,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "steps": 1205,
         "compute": {
-          "train_ops": 139826000,
-          "recovery_ops": 12656000,
-          "evolve_ops": 20690000
+          "train_ops": 380671550,
+          "recovery_ops": 0,
+          "evolve_ops": 1419600
         },
-        "total_ops": 173172000
+        "total_ops": 382091150
       },
       "fixed_scalar": {
         "label": "fixed_scalar",
         "edge_kind": "scalar",
         "evolving": false,
-        "train_loss": 0.0026478998730434613,
-        "validation_loss": 0.0036037368587381537,
-        "test_loss": 0.0029682886439790753,
+        "hidden_count": 10,
+        "train_loss": 0.0030923459684235035,
+        "validation_loss": 0.003710783911568423,
+        "test_loss": 0.003215145158498017,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 81,
-        "steps": 1392,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 1461,
         "compute": {
-          "train_ops": 362769120,
+          "train_ops": 380751210,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1506600
         },
-        "total_ops": 362769120
+        "total_ops": 382257810
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "hidden_count": 10,
+        "train_loss": 0.006246566986447178,
+        "validation_loss": 0.006516538974270339,
+        "test_loss": 0.0058165648149276624,
+        "active_edges": 19,
+        "active_hidden": 6,
+        "active_parameters": 26,
+        "feature_active_edges": [
+          3,
+          5,
+          3,
+          0,
+          2,
+          0
+        ],
+        "steps": 1360,
+        "compute": {
+          "train_ops": 154286000,
+          "recovery_ops": 18290000,
+          "evolve_ops": 4042400
+        },
+        "total_ops": 176618400
+      },
+      "fixed_scalar_matched": {
+        "label": "fixed_scalar_matched",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "hidden_count": 10,
+        "train_loss": 0.018760577849477295,
+        "validation_loss": 0.0208260446098247,
+        "test_loss": 0.020981090493735696,
+        "active_edges": 70,
+        "active_hidden": 10,
+        "active_parameters": 81,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 676,
+        "compute": {
+          "train_ops": 176172360,
+          "recovery_ops": 0,
+          "evolve_ops": 729000
+        },
+        "total_ops": 176901360
       }
     },
     {
@@ -570,73 +1258,163 @@
         "label": "evolving_quadratic",
         "edge_kind": "quadratic",
         "evolving": true,
-        "train_loss": 0.0024372254099342596,
-        "validation_loss": 0.0035799504086772315,
-        "test_loss": 0.0034017202105535893,
-        "active_edges": 35,
-        "active_hidden": 7,
-        "active_parameters": 78,
+        "hidden_count": 10,
+        "train_loss": 0.0026357738761396588,
+        "validation_loss": 0.0038190346244406925,
+        "test_loss": 0.0035984289968849044,
+        "active_edges": 34,
+        "active_hidden": 6,
+        "active_parameters": 75,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          0,
+          5,
+          5
+        ],
         "steps": 1320,
         "compute": {
-          "train_ops": 318892000,
-          "recovery_ops": 30371200,
-          "evolve_ops": 29870400
+          "train_ops": 346584000,
+          "recovery_ops": 33334000,
+          "evolve_ops": 9364800
         },
-        "total_ops": 379133600
+        "total_ops": 389282800
       },
       "fixed_quadratic": {
         "label": "fixed_quadratic",
         "edge_kind": "quadratic",
         "evolving": false,
-        "train_loss": 0.0019933958191716765,
-        "validation_loss": 0.004077029397949777,
-        "test_loss": 0.0033950530958134573,
+        "hidden_count": 10,
+        "train_loss": 0.0023210248966769424,
+        "validation_loss": 0.0037067841164371003,
+        "test_loss": 0.0033160516041233407,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 151,
-        "steps": 722,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 739,
         "compute": {
-          "train_ops": 379273820,
+          "train_ops": 388204090,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1449600
         },
-        "total_ops": 379273820
+        "total_ops": 389653690
       },
-      "evolving_scalar": {
-        "label": "evolving_scalar",
-        "edge_kind": "scalar",
-        "evolving": true,
-        "train_loss": 0.004935981147326942,
-        "validation_loss": 0.005274473439340737,
-        "test_loss": 0.005557965510027265,
-        "active_edges": 15,
+      "fixed_quadratic_init": {
+        "label": "fixed_quadratic_init",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "hidden_count": 6,
+        "train_loss": 0.0025754647025080426,
+        "validation_loss": 0.004131431527199897,
+        "test_loss": 0.003642971279045476,
+        "active_edges": 42,
         "active_hidden": 6,
-        "active_parameters": 22,
-        "steps": 1360,
+        "active_parameters": 91,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "steps": 1228,
         "compute": {
-          "train_ops": 141754000,
-          "recovery_ops": 15590800,
-          "evolve_ops": 21048000
+          "train_ops": 387937480,
+          "recovery_ops": 0,
+          "evolve_ops": 1419600
         },
-        "total_ops": 178392800
+        "total_ops": 389357080
       },
       "fixed_scalar": {
         "label": "fixed_scalar",
         "edge_kind": "scalar",
         "evolving": false,
-        "train_loss": 0.0026685694456140565,
-        "validation_loss": 0.0037632985891572126,
-        "test_loss": 0.003704391740716749,
+        "hidden_count": 10,
+        "train_loss": 0.003212470057876901,
+        "validation_loss": 0.004181582357540479,
+        "test_loss": 0.0043552896526265015,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 81,
-        "steps": 1455,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 1489,
         "compute": {
-          "train_ops": 379187550,
+          "train_ops": 388048290,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1506600
         },
-        "total_ops": 379187550
+        "total_ops": 389554890
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "hidden_count": 10,
+        "train_loss": 0.005701469913749561,
+        "validation_loss": 0.006073527013996211,
+        "test_loss": 0.006672308719012824,
+        "active_edges": 21,
+        "active_hidden": 6,
+        "active_parameters": 28,
+        "feature_active_edges": [
+          3,
+          5,
+          4,
+          0,
+          3,
+          0
+        ],
+        "steps": 1320,
+        "compute": {
+          "train_ops": 154768000,
+          "recovery_ops": 14127200,
+          "evolve_ops": 4000400
+        },
+        "total_ops": 172895600
+      },
+      "fixed_scalar_matched": {
+        "label": "fixed_scalar_matched",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "hidden_count": 10,
+        "train_loss": 0.01957788640259914,
+        "validation_loss": 0.022514260079123938,
+        "test_loss": 0.021628289587285035,
+        "active_edges": 70,
+        "active_hidden": 10,
+        "active_parameters": 81,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 661,
+        "compute": {
+          "train_ops": 172263210,
+          "recovery_ops": 0,
+          "evolve_ops": 729000
+        },
+        "total_ops": 172992210
       }
     },
     {
@@ -645,73 +1423,163 @@
         "label": "evolving_quadratic",
         "edge_kind": "quadratic",
         "evolving": true,
-        "train_loss": 0.002103658577227268,
-        "validation_loss": 0.003274059873623876,
-        "test_loss": 0.0034759202451702083,
-        "active_edges": 46,
-        "active_hidden": 8,
-        "active_parameters": 101,
-        "steps": 1400,
+        "hidden_count": 10,
+        "train_loss": 0.0023679050129865264,
+        "validation_loss": 0.00312558091534491,
+        "test_loss": 0.0034986140221761703,
+        "active_edges": 35,
+        "active_hidden": 6,
+        "active_parameters": 77,
+        "feature_active_edges": [
+          6,
+          6,
+          5,
+          5,
+          3,
+          4
+        ],
+        "steps": 1280,
         "compute": {
-          "train_ops": 365116000,
-          "recovery_ops": 62166800,
-          "evolve_ops": 29412600
+          "train_ops": 348992000,
+          "recovery_ops": 22624000,
+          "evolve_ops": 9528000
         },
-        "total_ops": 456695400
+        "total_ops": 381144000
       },
       "fixed_quadratic": {
         "label": "fixed_quadratic",
         "edge_kind": "quadratic",
         "evolving": false,
-        "train_loss": 0.002039385835041242,
-        "validation_loss": 0.003377270129944089,
-        "test_loss": 0.0033802923250932366,
+        "hidden_count": 10,
+        "train_loss": 0.0022629784998095567,
+        "validation_loss": 0.0033377120593529558,
+        "test_loss": 0.003426303113330251,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 151,
-        "steps": 870,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 723,
         "compute": {
-          "train_ops": 457019700,
+          "train_ops": 379799130,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1449600
         },
-        "total_ops": 457019700
+        "total_ops": 381248730
       },
-      "evolving_scalar": {
-        "label": "evolving_scalar",
-        "edge_kind": "scalar",
-        "evolving": true,
-        "train_loss": 0.003964779733126437,
-        "validation_loss": 0.004338483721611237,
-        "test_loss": 0.005023911603681142,
-        "active_edges": 20,
+      "fixed_quadratic_init": {
+        "label": "fixed_quadratic_init",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "hidden_count": 6,
+        "train_loss": 0.0023090367520692888,
+        "validation_loss": 0.003182126354469384,
+        "test_loss": 0.003519902637837369,
+        "active_edges": 42,
         "active_hidden": 6,
-        "active_parameters": 27,
-        "steps": 1280,
+        "active_parameters": 91,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "steps": 1203,
         "compute": {
-          "train_ops": 148020000,
-          "recovery_ops": 8711200,
-          "evolve_ops": 19793200
+          "train_ops": 380039730,
+          "recovery_ops": 0,
+          "evolve_ops": 1419600
         },
-        "total_ops": 176524400
+        "total_ops": 381459330
       },
       "fixed_scalar": {
         "label": "fixed_scalar",
         "edge_kind": "scalar",
         "evolving": false,
-        "train_loss": 0.002864153120075846,
-        "validation_loss": 0.003980761888927317,
-        "test_loss": 0.0037902524274180823,
+        "hidden_count": 10,
+        "train_loss": 0.004264423988947238,
+        "validation_loss": 0.006112999098129884,
+        "test_loss": 0.00534542279215971,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 81,
-        "steps": 1753,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 1457,
         "compute": {
-          "train_ops": 456849330,
+          "train_ops": 379708770,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1506600
         },
-        "total_ops": 456849330
+        "total_ops": 381215370
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "hidden_count": 10,
+        "train_loss": 0.005327233589839414,
+        "validation_loss": 0.005375971031313619,
+        "test_loss": 0.007183049454200582,
+        "active_edges": 18,
+        "active_hidden": 6,
+        "active_parameters": 25,
+        "feature_active_edges": [
+          5,
+          3,
+          4,
+          0,
+          0,
+          0
+        ],
+        "steps": 1360,
+        "compute": {
+          "train_ops": 152358000,
+          "recovery_ops": 17904400,
+          "evolve_ops": 3899400
+        },
+        "total_ops": 174161800
+      },
+      "fixed_scalar_matched": {
+        "label": "fixed_scalar_matched",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "hidden_count": 10,
+        "train_loss": 0.021732998804717896,
+        "validation_loss": 0.02740895985367429,
+        "test_loss": 0.029137954934872506,
+        "active_edges": 70,
+        "active_hidden": 10,
+        "active_parameters": 81,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 666,
+        "compute": {
+          "train_ops": 173566260,
+          "recovery_ops": 0,
+          "evolve_ops": 729000
+        },
+        "total_ops": 174295260
       }
     },
     {
@@ -720,73 +1588,163 @@
         "label": "evolving_quadratic",
         "edge_kind": "quadratic",
         "evolving": true,
-        "train_loss": 0.0027166995962134162,
-        "validation_loss": 0.003571163349842592,
-        "test_loss": 0.0033573715639331845,
-        "active_edges": 26,
+        "hidden_count": 10,
+        "train_loss": 0.0028710757644012496,
+        "validation_loss": 0.00428871231095615,
+        "test_loss": 0.003811150291343193,
+        "active_edges": 34,
         "active_hidden": 6,
-        "active_parameters": 59,
-        "steps": 1400,
+        "active_parameters": 75,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          4,
+          3,
+          3
+        ],
+        "steps": 1320,
         "compute": {
-          "train_ops": 327320000,
-          "recovery_ops": 48974800,
-          "evolve_ops": 32407800
+          "train_ops": 351400000,
+          "recovery_ops": 34297200,
+          "evolve_ops": 10101000
         },
-        "total_ops": 408702600
+        "total_ops": 395798200
       },
       "fixed_quadratic": {
         "label": "fixed_quadratic",
         "edge_kind": "quadratic",
         "evolving": false,
-        "train_loss": 0.0022962417554870094,
-        "validation_loss": 0.0035707189509721743,
-        "test_loss": 0.0037009735069186,
+        "hidden_count": 10,
+        "train_loss": 0.002475789171713951,
+        "validation_loss": 0.003554813002833471,
+        "test_loss": 0.003766412877396954,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 151,
-        "steps": 779,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 751,
         "compute": {
-          "train_ops": 409216490,
+          "train_ops": 394507810,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1540200
         },
-        "total_ops": 409216490
+        "total_ops": 396048010
       },
-      "evolving_scalar": {
-        "label": "evolving_scalar",
-        "edge_kind": "scalar",
-        "evolving": true,
-        "train_loss": 0.00574341566326101,
-        "validation_loss": 0.00539723191136269,
-        "test_loss": 0.005934417397295041,
-        "active_edges": 14,
-        "active_hidden": 5,
-        "active_parameters": 20,
-        "steps": 1320,
+      "fixed_quadratic_init": {
+        "label": "fixed_quadratic_init",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "hidden_count": 6,
+        "train_loss": 0.002825832372831688,
+        "validation_loss": 0.00427871097062991,
+        "test_loss": 0.0040172536148466356,
+        "active_edges": 42,
+        "active_hidden": 6,
+        "active_parameters": 91,
+        "feature_active_edges": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "steps": 1249,
         "compute": {
-          "train_ops": 132974000,
-          "recovery_ops": 10803600,
-          "evolve_ops": 20090000
+          "train_ops": 394571590,
+          "recovery_ops": 0,
+          "evolve_ops": 1419600
         },
-        "total_ops": 163867600
+        "total_ops": 395991190
       },
       "fixed_scalar": {
         "label": "fixed_scalar",
         "edge_kind": "scalar",
         "evolving": false,
-        "train_loss": 0.0029069826379575694,
-        "validation_loss": 0.0037596513191903093,
-        "test_loss": 0.0032481476661191918,
+        "hidden_count": 10,
+        "train_loss": 0.0037229411563618215,
+        "validation_loss": 0.004238354913366144,
+        "test_loss": 0.0041131329371962184,
         "active_edges": 70,
         "active_hidden": 10,
         "active_parameters": 81,
-        "steps": 1569,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 1513,
         "compute": {
-          "train_ops": 408897090,
+          "train_ops": 394302930,
           "recovery_ops": 0,
-          "evolve_ops": 0
+          "evolve_ops": 1555200
         },
-        "total_ops": 408897090
+        "total_ops": 395858130
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "hidden_count": 10,
+        "train_loss": 0.007674869671108384,
+        "validation_loss": 0.007052908218542772,
+        "test_loss": 0.007814423150214219,
+        "active_edges": 18,
+        "active_hidden": 5,
+        "active_parameters": 24,
+        "feature_active_edges": [
+          5,
+          4,
+          2,
+          0,
+          0,
+          2
+        ],
+        "steps": 1400,
+        "compute": {
+          "train_ops": 150682000,
+          "recovery_ops": 21178800,
+          "evolve_ops": 3918800
+        },
+        "total_ops": 175779600
+      },
+      "fixed_scalar_matched": {
+        "label": "fixed_scalar_matched",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "hidden_count": 10,
+        "train_loss": 0.02087411797806978,
+        "validation_loss": 0.023405253732619608,
+        "test_loss": 0.022900096001957224,
+        "active_edges": 70,
+        "active_hidden": 10,
+        "active_parameters": 81,
+        "feature_active_edges": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "steps": 672,
+        "compute": {
+          "train_ops": 175129920,
+          "recovery_ops": 0,
+          "evolve_ops": 729000
+        },
+        "total_ops": 175858920
       }
     }
   ]

@@ -8,16 +8,16 @@ A network with learnable function-valued connections can use measured contributi
 
 - Split data deterministically into train, validation, and test sets.
 - Only train on the training split.
-- Use validation loss for pruning/regrowth decisions.
+- Use validation loss for pruning/regrowth decisions and early-stopping checkpoints.
 - Evaluate the test split once at the end.
-- Record seeds, architecture, loss, active edge count, parameter count, and structural events.
-- Compare against fixed-topology controls before making claims.
+- Record seeds, full configuration, architecture, loss, active edge count, per-feature active edges, parameter count, measured FLOPs, and structural events.
+- Compare against hardened fixed-topology controls (both full-width and matched-initial-width, scalar and quadratic, with validation early stopping and cosine LR decay) at matched or lower measured compute before making claims.
 
 ## Naming criterion
 
 The architecture may propose a name only after:
 1. at least 10 independent seeds have completed;
-2. the evolving system has beaten a fixed-topology baseline on held-out test loss at a matched or lower measured compute budget in at least 8 seeds;
+2. the evolving system has beaten all hardened fixed-topology baselines (full-width quadratic, matched-initial-width quadratic, and scalar) on held-out test loss at a matched or lower measured compute budget in at least 8 seeds;
 3. the result has been reproduced from recorded configuration and seeds;
 4. the name proposal and its evidence are emitted as an auditable artifact.
 
@@ -25,15 +25,15 @@ Until then, the repository remains `unnamed`.
 
 ## Current substrate
 
-Each edge is a quadratic function `a*x + b*x² + c`. This gives each edge a small nonlinear response curve. Nodes sum incoming edge outputs and apply `tanh`.
+Each edge is a quadratic function `a*x + b*x²` (with a scalar control `a*x`) and each hidden/output node has its own scalar bias. Hidden nodes sum incoming edge outputs plus node bias and apply `tanh`.
 
 The quadratic edge is a deliberately simple experimental primitive. It is not an LLM and not a miniature transformer. The experiment tests the more modest claim that replacing scalar weights with learnable functions can be useful when paired with structural evolution.
 
-## Evolution policy (v0)
+## Evolution policy (v2)
 
-- Train with SGD on training data.
-- Estimate an edge's marginal utility by measuring validation loss after temporarily disabling it.
-- Prune an edge only when its removal does not worsen validation loss beyond a small tolerance.
-- Regrow a disabled edge when validation loss plateaus and the network has unused capacity.
+- Train with Adam (or SGD) and cosine learning-rate decay on training data, counting exact forward/backward/update FLOPs.
+- After warmup, rank active edges once per generation (`O(E)`) by validation ablation loss, then prune in ranked order subject to a cumulative relative validation tolerance and a per-generation prune fraction cap.
+- Clean up forward orphans (incoming edges of pruned hidden units) and fold reverse orphans (zero-input hidden units computing a static `tanh(bias)`) exactly into the output bias.
+- When no edges were pruned, validation loss plateaus relative to best-so-far validation loss, and training loss is not overfitting below validation loss, regrow a full inactive hidden unit (random incoming weights + zero outgoing weights) or the highest-gradient-magnitude inactive input edge (RigL-style, zero weights) so regrowth is function-preserving.
 - Structural changes are followed by a short recovery-training phase.
 - All changes are logged. No silent fallback or hidden architecture mutation.

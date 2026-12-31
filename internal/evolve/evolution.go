@@ -1,6 +1,9 @@
 package evolve
 
-import "math"
+import (
+	"math"
+	"sort"
+)
 
 type Event struct {
 	Kind   string  `json:"kind"`
@@ -15,13 +18,19 @@ type EvolveConfig struct {
 	// RelTolerance is the maximum cumulative relative increase in validation
 	// loss allowed during a single pruning pass (e.g. 0.01 = +1%).
 	RelTolerance float64
-	// PlateauThreshold is the minimum relative improvement over prevValLoss
+	// PlateauThreshold is the minimum relative improvement over bestValSoFar
 	// required to avoid triggering regrowth (e.g. 0.01 = 1% improvement).
 	PlateauThreshold float64
-	// MaxPrunePerGen limits how many edges can be pruned in one generation (0 = no cap).
+	// MaxPrunePerGen caps edges pruned per generation (0 = use MaxPruneFraction).
 	MaxPrunePerGen int
-	AllowPrune     bool
-	AllowRegrow    bool
+	// MaxPruneFraction caps edges pruned per generation as a fraction of active
+	// edges when MaxPrunePerGen == 0 (e.g. 0.25 = at most 25% per generation).
+	MaxPruneFraction float64
+	// TrainLoss, when > 0, prevents regrowth when the network is already
+	// overfitting (train loss significantly below validation loss).
+	TrainLoss   float64
+	AllowPrune  bool
+	AllowRegrow bool
 }
 
 func DefaultEvolveConfig() EvolveConfig {
@@ -29,14 +38,21 @@ func DefaultEvolveConfig() EvolveConfig {
 		RelTolerance:     0.01,
 		PlateauThreshold: 0.01,
 		MaxPrunePerGen:   0,
+		MaxPruneFraction: 0.25,
 		AllowPrune:       true,
 		AllowRegrow:      true,
 	}
 }
 
-// Evolve performs one auditable structural pass using validation ablation and
-// cross-generation plateau detection. It never consults test data.
-func (n *Network) Evolve(validation []Sample, prevValLoss float64, cfg EvolveConfig) []Event {
+type ablationCandidate struct {
+	idx     int
+	ablated float64
+}
+
+// Evolve performs one auditable structural pass using O(E) rank-once-then-verify
+// validation ablation, constant-unit folding, and cross-generation plateau
+// regrowth. It never consults test data.
+func (n *Network) Evolve(validation []Sample, bestValSoFar float64, cfg EvolveConfig) []Event {
 	events := make([]Event, 0)
 	baseline, ops := n.lossWithOps(validation, -1)
 	n.Compute.EvolveOps += ops
@@ -47,56 +63,88 @@ func (n *Network) Evolve(validation []Sample, prevValLoss float64, cfg EvolveCon
 	current := baseline
 	maxAllowed := baseline * (1.0 + cfg.RelTolerance)
 	pruned := 0
+	out := n.outputNode()
 
-	if cfg.AllowPrune {
-		for {
-			if cfg.MaxPrunePerGen > 0 && pruned >= cfg.MaxPrunePerGen {
+	if cfg.AllowPrune && n.ActiveEdges() > 1 {
+		maxPrune := cfg.MaxPrunePerGen
+		if maxPrune <= 0 && cfg.MaxPruneFraction > 0 {
+			maxPrune = int(math.Floor(float64(n.ActiveEdges()) * cfg.MaxPruneFraction))
+			if maxPrune < 1 {
+				maxPrune = 1
+			}
+		}
+
+		// Rank once: O(E) validation ablation passes.
+		candidates := make([]ablationCandidate, 0, n.ActiveEdges())
+		for i, e := range n.Edges {
+			if !e.Active {
+				continue
+			}
+			if e.To == out && len(n.inEdges[out]) <= 1 {
+				continue
+			}
+			ablated, eops := n.lossWithOps(validation, i)
+			n.Compute.EvolveOps += eops
+			if ablated <= maxAllowed {
+				candidates = append(candidates, ablationCandidate{idx: i, ablated: ablated})
+			}
+		}
+
+		sort.Slice(candidates, func(i, j int) bool {
+			if candidates[i].ablated != candidates[j].ablated {
+				return candidates[i].ablated < candidates[j].ablated
+			}
+			return candidates[i].idx < candidates[j].idx
+		})
+
+		// Verify and prune in ranked order, bounded by cumulative maxAllowed and maxPrune.
+		for _, c := range candidates {
+			if maxPrune > 0 && pruned >= maxPrune {
 				break
 			}
 			if n.ActiveEdges() <= 1 {
 				break
 			}
-
-			bestIdx := -1
-			bestAblated := math.Inf(1)
-
-			for i, e := range n.Edges {
-				if !e.Active {
-					continue
-				}
-				// Never prune the last active outgoing edge of the entire network.
-				if e.To == n.outputNode() && len(n.inEdges[n.outputNode()]) <= 1 {
-					continue
-				}
-				ablated, eops := n.lossWithOps(validation, i)
-				n.Compute.EvolveOps += eops
-				if ablated < bestAblated {
-					bestAblated = ablated
-					bestIdx = i
-				}
+			e := n.Edges[c.idx]
+			if !e.Active {
+				continue
+			}
+			if e.To == out && len(n.inEdges[out]) <= 1 {
+				continue
 			}
 
-			if bestIdx < 0 || bestAblated > maxAllowed {
-				break
-			}
-
-			n.Edges[bestIdx].Active = false
+			// First prune already has exact ablated loss; subsequent prunes verify
+			// cumulative loss in one validation pass.
+			n.Edges[c.idx].Active = false
 			n.rebuildAdjacency()
+			var after float64
+			if pruned == 0 {
+				after = c.ablated
+			} else {
+				var vops int64
+				after, vops = n.lossWithOps(validation, -1)
+				n.Compute.EvolveOps += vops
+			}
+			if after > maxAllowed {
+				// Restore: cumulative interaction exceeded tolerance.
+				n.Edges[c.idx].Active = true
+				n.rebuildAdjacency()
+				continue
+			}
+
 			events = append(events, Event{
 				Kind:   "prune",
-				Edge:   bestIdx,
+				Edge:   c.idx,
 				Before: current,
-				After:  bestAblated,
-				Reason: "lowest ablation loss within cumulative relative tolerance",
+				After:  after,
+				Reason: "ranked ablation within cumulative relative tolerance",
 			})
-			current = bestAblated
+			current = after
 			pruned++
 
-			// If we removed the last outgoing edge of a hidden unit, clean up its
-			// orphaned incoming edges so no disconnected branches remain active.
-			prunedEdge := n.Edges[bestIdx]
-			if prunedEdge.To == n.outputNode() {
-				hiddenNode := prunedEdge.From
+			// Clean up forward orphans (hidden unit lost its last outgoing edge).
+			if e.To == out {
+				hiddenNode := e.From
 				if len(n.outEdges[hiddenNode]) == 0 {
 					orphans := false
 					for j := range n.Edges {
@@ -117,14 +165,25 @@ func (n *Network) Evolve(validation []Sample, prevValLoss float64, cfg EvolveCon
 						n.rebuildAdjacency()
 					}
 				}
+			} else {
+				// Fold reverse orphans (hidden unit lost all incoming edges and now
+				// computes only a constant tanh(bias)) directly into output bias.
+				hiddenNode := e.To
+				if len(n.inEdges[hiddenNode]) == 0 && len(n.outEdges[hiddenNode]) > 0 {
+					if ev, ok := n.foldConstantHiddenUnit(hiddenNode, current); ok {
+						events = append(events, ev)
+					}
+				}
 			}
 		}
 	}
 
 	// Cross-generation plateau detection: only regrow if no excess capacity was
-	// just pruned and validation loss failed to improve enough over prevValLoss.
-	if cfg.AllowRegrow && pruned == 0 && IsFinite(prevValLoss) && prevValLoss > 0 {
-		if baseline >= prevValLoss*(1.0-cfg.PlateauThreshold) {
+	// just pruned, validation failed to improve enough over bestValSoFar, and
+	// the model is not already overfitting (train << val).
+	overfitting := cfg.TrainLoss > 0 && cfg.TrainLoss < baseline*0.85
+	if cfg.AllowRegrow && pruned == 0 && !overfitting && IsFinite(bestValSoFar) && bestValSoFar > 0 {
+		if baseline >= bestValSoFar*(1.0-cfg.PlateauThreshold) {
 			if ev, ok := n.regrowFunctionPreserving(validation, current); ok {
 				events = append(events, ev)
 			}
@@ -134,10 +193,52 @@ func (n *Network) Evolve(validation []Sample, prevValLoss float64, cfg EvolveCon
 	return events
 }
 
+// foldConstantHiddenUnit absorbs a zero-input hidden unit's constant activation
+// tanh(bias) into the output node's bias and deactivates its outgoing edge(s),
+// preserving the network function exactly while freeing the unit.
+func (n *Network) foldConstantHiddenUnit(hiddenNode int, current float64) (Event, bool) {
+	out := n.outputNode()
+	// Ensure we don't fold away the very last active outgoing edge in the network.
+	if len(n.inEdges[out]) <= len(n.outEdges[hiddenNode]) {
+		return Event{}, false
+	}
+
+	c := math.Tanh(n.Biases[hiddenNode])
+	quad := n.EdgeKind == EdgeQuadratic
+	outIdx := -1
+	for _, idx := range n.outEdges[hiddenNode] {
+		e := n.Edges[idx]
+		if e.To == out {
+			if quad {
+				n.Biases[out] += e.A*c + e.B*c*c
+			} else {
+				n.Biases[out] += e.A * c
+			}
+			n.Edges[idx].Active = false
+			outIdx = idx
+		}
+	}
+	if outIdx < 0 {
+		return Event{}, false
+	}
+	n.Biases[hiddenNode] = 0
+	n.adam.resetBias(hiddenNode)
+	n.rebuildAdjacency()
+
+	return Event{
+		Kind:   "fold_constant_unit",
+		Edge:   outIdx,
+		Unit:   hiddenNode - n.InputCount,
+		Before: current,
+		After:  current,
+		Reason: "folded zero-input hidden unit constant into output bias",
+	}, true
+}
+
 // regrowFunctionPreserving restores either a full inactive hidden unit (random
-// incoming weights + zero outgoing weights) or an inactive input->hidden edge
-// (zero weights) so the network function is unchanged until gradient descent
-// shapes the new capacity.
+// incoming weights + zero outgoing weights) or the highest-gradient-magnitude
+// inactive input->hidden edge (zero weights) so the network function is
+// unchanged until gradient descent shapes the new capacity.
 func (n *Network) regrowFunctionPreserving(validation []Sample, current float64) (Event, bool) {
 	out := n.outputNode()
 	inScale := 1.0 / math.Sqrt(float64(n.InputCount))
@@ -160,7 +261,6 @@ func (n *Network) regrowFunctionPreserving(validation []Sample, current float64)
 			continue
 		}
 
-		// Reset bias and incoming edges to fresh small random weights.
 		n.Biases[node] = 0
 		n.adam.resetBias(node)
 		for i := range n.Edges {
@@ -175,7 +275,6 @@ func (n *Network) regrowFunctionPreserving(validation []Sample, current float64)
 				n.adam.resetEdge(i)
 			}
 		}
-		// Zero-initialize the outgoing edge so regrowth is function-preserving.
 		n.Edges[outIdx].A = 0
 		n.Edges[outIdx].B = 0
 		n.Edges[outIdx].Active = true
@@ -194,34 +293,45 @@ func (n *Network) regrowFunctionPreserving(validation []Sample, current float64)
 		}, true
 	}
 
-	// Priority 2: all hidden units are active; regrow an inactive input->hidden edge.
-	for i := range n.Edges {
-		e := n.Edges[i]
-		if e.Active || e.To == out {
-			continue
-		}
-		if len(n.outEdges[e.To]) == 0 {
-			continue
-		}
-		n.Edges[i].A = 0
-		n.Edges[i].B = 0
-		n.Edges[i].Active = true
-		n.adam.resetEdge(i)
-		n.rebuildAdjacency()
-
-		after, ops := n.lossWithOps(validation, -1)
-		n.Compute.EvolveOps += ops
-		return Event{
-			Kind:   "regrow_edge",
-			Edge:   i,
-			Unit:   e.To - n.InputCount,
-			Before: current,
-			After:  after,
-			Reason: "cross-generation validation plateau; function-preserving edge regrowth",
-		}, true
+	// Priority 2: all hidden units are active; RigL-style gradient-magnitude regrowth
+	// selects the inactive input->hidden edge with largest |dL/dA| on validation.
+	mags, gops, err := n.computeInactiveInputGradMagnitudes(validation)
+	n.Compute.EvolveOps += gops
+	if err != nil {
+		return Event{}, false
 	}
 
-	return Event{}, false
+	bestIdx := -1
+	bestMag := -1.0
+	for i, e := range n.Edges {
+		if e.Active || e.To == out || len(n.outEdges[e.To]) == 0 {
+			continue
+		}
+		if mags[i] > bestMag {
+			bestMag = mags[i]
+			bestIdx = i
+		}
+	}
+	if bestIdx < 0 {
+		return Event{}, false
+	}
+
+	n.Edges[bestIdx].A = 0
+	n.Edges[bestIdx].B = 0
+	n.Edges[bestIdx].Active = true
+	n.adam.resetEdge(bestIdx)
+	n.rebuildAdjacency()
+
+	after, ops := n.lossWithOps(validation, -1)
+	n.Compute.EvolveOps += ops
+	return Event{
+		Kind:   "regrow_edge",
+		Edge:   bestIdx,
+		Unit:   n.Edges[bestIdx].To - n.InputCount,
+		Before: current,
+		After:  after,
+		Reason: "cross-generation validation plateau; gradient-guided function-preserving edge regrowth",
+	}, true
 }
 
 func IsFinite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
