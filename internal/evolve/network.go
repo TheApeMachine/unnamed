@@ -10,6 +10,7 @@ type EdgeKind string
 const (
 	EdgeQuadratic EdgeKind = "quadratic"
 	EdgeScalar    EdgeKind = "scalar"
+	EdgeAdaptive  EdgeKind = "adaptive"
 )
 
 type Sample struct {
@@ -22,6 +23,8 @@ type Edge struct {
 	To     int     `json:"to"`
 	A      float64 `json:"a"`
 	B      float64 `json:"b,omitempty"`
+	C      float64 `json:"c,omitempty"`
+	Degree int     `json:"degree"`
 	Active bool    `json:"active"`
 }
 
@@ -41,6 +44,7 @@ type Network struct {
 	InputCount  int          `json:"input_count"`
 	HiddenCount int          `json:"hidden_count"`
 	EdgeKind    EdgeKind     `json:"edge_kind"`
+	MaxDegree   int          `json:"max_degree"`
 	Edges       []Edge       `json:"edges"`
 	Biases      []float64    `json:"biases"`
 	Compute     ComputeStats `json:"compute"`
@@ -55,6 +59,26 @@ type Network struct {
 	rng      *rng
 }
 
+func defaultMaxDegree(kind EdgeKind) int {
+	switch kind {
+	case EdgeScalar:
+		return 1
+	case EdgeAdaptive:
+		return 3
+	default:
+		return 2
+	}
+}
+
+func defaultInitDegree(kind EdgeKind) int {
+	switch kind {
+	case EdgeScalar:
+		return 1
+	default:
+		return 2
+	}
+}
+
 // NewNetwork builds a feed-forward network with optional sparse initialization.
 // If initActiveHidden <= 0 or > hiddenCount, all hidden units start active.
 func NewNetwork(inputCount, hiddenCount int, kind EdgeKind, initActiveHidden int, seed int64) *Network {
@@ -66,10 +90,12 @@ func NewNetwork(inputCount, hiddenCount int, kind EdgeKind, initActiveHidden int
 	}
 	r := newRNG(seed)
 	totalNodes := inputCount + hiddenCount + 1
+	initDeg := defaultInitDegree(kind)
 	n := &Network{
 		InputCount:  inputCount,
 		HiddenCount: hiddenCount,
 		EdgeKind:    kind,
+		MaxDegree:   defaultMaxDegree(kind),
 		Biases:      make([]float64, totalNodes),
 		values:      make([]float64, totalNodes),
 		gradB:       make([]float64, totalNodes),
@@ -81,12 +107,16 @@ func NewNetwork(inputCount, hiddenCount int, kind EdgeKind, initActiveHidden int
 
 	for h := 0; h < hiddenCount; h++ {
 		active := h < initActiveHidden
+		deg := 0
+		if active {
+			deg = initDeg
+		}
 		hiddenNode := inputCount + h
 		for in := 0; in < inputCount; in++ {
 			var a, b float64
 			if active {
 				a = (r.Float64()*2 - 1) * 0.5 * inScale
-				if kind == EdgeQuadratic {
+				if deg >= 2 {
 					b = (r.Float64()*2 - 1) * 0.1 * inScale
 				}
 			}
@@ -95,13 +125,14 @@ func NewNetwork(inputCount, hiddenCount int, kind EdgeKind, initActiveHidden int
 				To:     hiddenNode,
 				A:      a,
 				B:      b,
+				Degree: deg,
 				Active: active,
 			})
 		}
 		var a, b float64
 		if active {
 			a = (r.Float64()*2 - 1) * 0.5 * outScale
-			if kind == EdgeQuadratic {
+			if deg >= 2 {
 				b = (r.Float64()*2 - 1) * 0.1 * outScale
 			}
 		}
@@ -110,6 +141,7 @@ func NewNetwork(inputCount, hiddenCount int, kind EdgeKind, initActiveHidden int
 			To:     inputCount + hiddenCount,
 			A:      a,
 			B:      b,
+			Degree: deg,
 			Active: active,
 		})
 	}
@@ -138,20 +170,46 @@ func (n *Network) rebuildAdjacency() {
 		n.inEdges[i] = n.inEdges[i][:0]
 		n.outEdges[i] = n.outEdges[i][:0]
 	}
-	for i, e := range n.Edges {
-		if !e.Active {
+	initDeg := defaultInitDegree(n.EdgeKind)
+	for i := range n.Edges {
+		if !n.Edges[i].Active {
+			n.Edges[i].Degree = 0
 			continue
 		}
+		if n.Edges[i].Degree <= 0 {
+			n.Edges[i].Degree = initDeg
+		}
+		e := n.Edges[i]
 		n.inEdges[e.To] = append(n.inEdges[e.To], i)
 		n.outEdges[e.From] = append(n.outEdges[e.From], i)
 	}
 }
 
-func (n *Network) edgeForwardOps() int64 {
-	if n.EdgeKind == EdgeQuadratic {
-		return 7 // v*v, 1.5*v2, -0.5, a*v, b*p2, 2 adds
+func evalEdge(e Edge, v float64) (float64, int64) {
+	switch e.Degree {
+	case 1:
+		return e.A * v, 2
+	case 2:
+		return e.A*v + e.B*(1.5*v*v-0.5), 7
+	case 3:
+		v2 := v * v
+		return e.A*v + e.B*(1.5*v2-0.5) + e.C*(2.5*v2*v-1.5*v), 12
+	default:
+		return 0, 0
 	}
-	return 2 // a*v, 1 add
+}
+
+func derivEdge(e Edge, v float64) (float64, int64) {
+	switch e.Degree {
+	case 1:
+		return e.A, 1
+	case 2:
+		return e.A + 3*e.B*v, 3
+	case 3:
+		return e.A + 3*e.B*v + e.C*(7.5*v*v-1.5), 7
+	default:
+		return 0, 0
+	}
 }
 
 func (n *Network) forwardWithOps(x []float64, disabled int) (float64, int64, error) {
@@ -161,8 +219,6 @@ func (n *Network) forwardWithOps(x []float64, disabled int) (float64, int64, err
 	values := n.values
 	copy(values, x)
 	var ops int64
-	quad := n.EdgeKind == EdgeQuadratic
-	perEdge := n.edgeForwardOps()
 
 	for h := 0; h < n.HiddenCount; h++ {
 		node := n.InputCount + h
@@ -175,14 +231,9 @@ func (n *Network) forwardWithOps(x []float64, disabled int) (float64, int64, err
 			if idx == disabled {
 				continue
 			}
-			e := n.Edges[idx]
-			v := values[e.From]
-			if quad {
-				sum += e.A*v + e.B*(1.5*v*v-0.5)
-			} else {
-				sum += e.A * v
-			}
-			ops += perEdge
+			val, eops := evalEdge(n.Edges[idx], values[n.Edges[idx].From])
+			sum += val
+			ops += eops
 		}
 		values[node] = math.Tanh(sum)
 		ops += 10 // tanh activation
@@ -194,14 +245,9 @@ func (n *Network) forwardWithOps(x []float64, disabled int) (float64, int64, err
 		if idx == disabled {
 			continue
 		}
-		e := n.Edges[idx]
-		v := values[e.From]
-		if quad {
-			sum += e.A*v + e.B*(1.5*v*v-0.5)
-		} else {
-			sum += e.A * v
-		}
-		ops += perEdge
+		val, eops := evalEdge(n.Edges[idx], values[n.Edges[idx].From])
+		sum += val
+		ops += eops
 	}
 	return sum, ops, nil
 }
@@ -272,7 +318,23 @@ func (n *Network) ActiveEdgesPerInput() []int {
 	return counts
 }
 
-// Snapshot captures network weights, topology flags, and biases for checkpointing.
+// DegreeHistogram returns edge counts for degrees [0, 1, 2, 3].
+func (n *Network) DegreeHistogram() [4]int {
+	var hist [4]int
+	for _, e := range n.Edges {
+		d := e.Degree
+		if !e.Active || d < 0 {
+			d = 0
+		}
+		if d > 3 {
+			d = 3
+		}
+		hist[d]++
+	}
+	return hist
+}
+
+// Snapshot captures network weights, degrees, topology flags, and biases for checkpointing.
 type Snapshot struct {
 	Edges  []Edge
 	Biases []float64
@@ -293,12 +355,13 @@ func (n *Network) Restore(s Snapshot) {
 }
 
 func (n *Network) Parameters() int {
-	perEdge := 2
-	if n.EdgeKind == EdgeScalar {
-		perEdge = 1
+	edgeParams := 0
+	for _, e := range n.Edges {
+		if e.Active {
+			edgeParams += e.Degree
+		}
 	}
-	// Active edge parameters + active hidden node biases + output bias.
-	return n.ActiveEdges()*perEdge + n.ActiveHiddenUnits() + 1
+	return edgeParams + n.ActiveHiddenUnits() + 1
 }
 
 // IsFinite checks that all active parameters and biases are finite.
@@ -312,7 +375,7 @@ func (n *Network) IsFinite() bool {
 		if !e.Active {
 			continue
 		}
-		if !IsFinite(e.A) || !IsFinite(e.B) {
+		if !IsFinite(e.A) || !IsFinite(e.B) || !IsFinite(e.C) {
 			return false
 		}
 	}

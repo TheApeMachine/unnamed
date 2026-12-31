@@ -1,0 +1,459 @@
+{
+  "config": {
+    "corpus": "builtin",
+    "vocab_size": 33,
+    "embed_dim": 6,
+    "hidden_dim": 24,
+    "chunk_len": 24,
+    "budget_ops": 1200000000,
+    "evolve_fracs": [
+      0.35,
+      0.65
+    ],
+    "learning_rate": 0.015,
+    "rel_tolerance": 0.002,
+    "max_prune_fraction": 0.1,
+    "seed": 4000,
+    "num_seeds": 5
+  },
+  "adaptive_wins_vs_fixed_quadratic": 1,
+  "adaptive_wins_vs_fixed_scalar": 2,
+  "quadratic_wins_vs_fixed_scalar": 2,
+  "mean_test_bpc": {
+    "evolving_adaptive": 3.4237142288935143,
+    "fixed_quadratic": 3.3954097272380372,
+    "fixed_scalar": 3.397916127017533
+  },
+  "mean_test_accuracy": {
+    "evolving_adaptive": 0.2916750250752257,
+    "fixed_quadratic": 0.3037111334002006,
+    "fixed_scalar": 0.30892678034102306
+  },
+  "mean_active_parameters": {
+    "evolving_adaptive": 3840.6,
+    "fixed_quadratic": 4023,
+    "fixed_scalar": 2511
+  },
+  "mean_steps": {
+    "evolving_adaptive": 354,
+    "fixed_quadratic": 369,
+    "fixed_scalar": 816
+  },
+  "mean_total_ops": {
+    "evolving_adaptive": 1205936373.8,
+    "fixed_quadratic": 1207367448,
+    "fixed_scalar": 1202144568
+  },
+  "mean_evolve_ops": {
+    "evolving_adaptive": 82664651.8,
+    "fixed_quadratic": 24531150,
+    "fixed_scalar": 20107500
+  },
+  "mean_degree_histogram": {
+    "evolving_adaptive": [
+      159.8,
+      141.2,
+      932.5999999999999,
+      278.40000000000003
+    ],
+    "fixed_quadratic": [
+      0,
+      0,
+      1512,
+      0
+    ],
+    "fixed_scalar": [
+      0,
+      1512,
+      0,
+      0
+    ]
+  },
+  "seeds": [
+    {
+      "seed": 4000,
+      "evolving_adaptive": {
+        "label": "evolving_adaptive",
+        "edge_kind": "adaptive",
+        "evolving": true,
+        "train_bpc": 3.1473032266617267,
+        "val_bpc": 3.4128693439083224,
+        "test_bpc": 3.3991774311039125,
+        "test_accuracy": 0.28986960882647944,
+        "active_parameters": 3806,
+        "degree_histogram": [
+          183,
+          152,
+          876,
+          301
+        ],
+        "steps": 357,
+        "events": 1148,
+        "compute": {
+          "train_ops": 1129161212,
+          "recovery_ops": 0,
+          "evolve_ops": 76621065
+        },
+        "total_ops": 1205782277,
+        "sample_text": "an crathy the semon conte sactin batite tho intion entions thic bearites and con"
+      },
+      "fixed_quadratic": {
+        "label": "fixed_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 2.9819348561240933,
+        "val_bpc": 3.391327922412575,
+        "test_bpc": 3.3922922842103365,
+        "test_accuracy": 0.3049147442326981,
+        "active_parameters": 4023,
+        "degree_histogram": [
+          0,
+          0,
+          1512,
+          0
+        ],
+        "steps": 369,
+        "events": 0,
+        "compute": {
+          "train_ops": 1182837846,
+          "recovery_ops": 0,
+          "evolve_ops": 24531150
+        },
+        "total_ops": 1207368996,
+        "sample_text": "sharl pesede thert candere stared intion eftive that and srarte conterile the sr"
+      },
+      "fixed_scalar": {
+        "label": "fixed_scalar",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "train_bpc": 2.996329493142617,
+        "val_bpc": 3.424542519360206,
+        "test_bpc": 3.3741968569563556,
+        "test_accuracy": 0.3149448345035105,
+        "active_parameters": 2511,
+        "degree_histogram": [
+          0,
+          1512,
+          0,
+          0
+        ],
+        "steps": 816,
+        "events": 0,
+        "compute": {
+          "train_ops": 1182041400,
+          "recovery_ops": 0,
+          "evolve_ops": 20107500
+        },
+        "total_ops": 1202148900
+      }
+    },
+    {
+      "seed": 4001,
+      "evolving_adaptive": {
+        "label": "evolving_adaptive",
+        "edge_kind": "adaptive",
+        "evolving": true,
+        "train_bpc": 3.1147801506837536,
+        "val_bpc": 3.368068373833943,
+        "test_bpc": 3.480029433026343,
+        "test_accuracy": 0.2768304914744233,
+        "active_parameters": 3815,
+        "degree_histogram": [
+          188,
+          141,
+          874,
+          309
+        ],
+        "steps": 357,
+        "events": 1148,
+        "compute": {
+          "train_ops": 1130976146,
+          "recovery_ops": 0,
+          "evolve_ops": 76743625
+        },
+        "total_ops": 1207719771,
+        "sample_text": "the cact rans cans. and the ans and on ante statite cacdent rendes chater anter "
+      },
+      "fixed_quadratic": {
+        "label": "fixed_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 2.8492878434723363,
+        "val_bpc": 3.342492073081893,
+        "test_bpc": 3.41282273796591,
+        "test_accuracy": 0.3059177532597793,
+        "active_parameters": 4023,
+        "degree_histogram": [
+          0,
+          0,
+          1512,
+          0
+        ],
+        "steps": 369,
+        "events": 0,
+        "compute": {
+          "train_ops": 1182832986,
+          "recovery_ops": 0,
+          "evolve_ops": 24531150
+        },
+        "total_ops": 1207364136,
+        "sample_text": "contion sengith tring inde stare int onde chom the as efer sempretion to seme th"
+      },
+      "fixed_scalar": {
+        "label": "fixed_scalar",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "train_bpc": 2.912435731849266,
+        "val_bpc": 3.390855428236412,
+        "test_bpc": 3.397342497977311,
+        "test_accuracy": 0.32196589769307926,
+        "active_parameters": 2511,
+        "degree_histogram": [
+          0,
+          1512,
+          0,
+          0
+        ],
+        "steps": 816,
+        "events": 0,
+        "compute": {
+          "train_ops": 1182035520,
+          "recovery_ops": 0,
+          "evolve_ops": 20107500
+        },
+        "total_ops": 1202143020
+      }
+    },
+    {
+      "seed": 4002,
+      "evolving_adaptive": {
+        "label": "evolving_adaptive",
+        "edge_kind": "adaptive",
+        "evolving": true,
+        "train_bpc": 3.087643363984153,
+        "val_bpc": 3.367207915001782,
+        "test_bpc": 3.3871020396556455,
+        "test_accuracy": 0.30190571715145437,
+        "active_parameters": 3926,
+        "degree_histogram": [
+          85,
+          135,
+          1084,
+          208
+        ],
+        "steps": 350,
+        "events": 792,
+        "compute": {
+          "train_ops": 1113937140,
+          "recovery_ops": 0,
+          "evolve_ops": 90913476
+        },
+        "total_ops": 1204850616,
+        "sample_text": "and strentils anss, condotiol on a dyarat ent an an ans on catrats theates, sine"
+      },
+      "fixed_quadratic": {
+        "label": "fixed_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 2.93942696085329,
+        "val_bpc": 3.36737401618639,
+        "test_bpc": 3.39591140954311,
+        "test_accuracy": 0.2888665997993982,
+        "active_parameters": 4023,
+        "degree_histogram": [
+          0,
+          0,
+          1512,
+          0
+        ],
+        "steps": 369,
+        "events": 0,
+        "compute": {
+          "train_ops": 1182834966,
+          "recovery_ops": 0,
+          "evolve_ops": 24531150
+        },
+        "total_ops": 1207366116,
+        "sample_text": "resint neasdit indere that ind sembuce an the seqtion ontery the precilicire tha"
+      },
+      "fixed_scalar": {
+        "label": "fixed_scalar",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "train_bpc": 2.998890465275413,
+        "val_bpc": 3.4494581662089803,
+        "test_bpc": 3.4305937419039583,
+        "test_accuracy": 0.30090270812437314,
+        "active_parameters": 2511,
+        "degree_histogram": [
+          0,
+          1512,
+          0,
+          0
+        ],
+        "steps": 816,
+        "events": 0,
+        "compute": {
+          "train_ops": 1182033600,
+          "recovery_ops": 0,
+          "evolve_ops": 20107500
+        },
+        "total_ops": 1202141100
+      }
+    },
+    {
+      "seed": 4003,
+      "evolving_adaptive": {
+        "label": "evolving_adaptive",
+        "edge_kind": "adaptive",
+        "evolving": true,
+        "train_bpc": 3.0955366632434953,
+        "val_bpc": 3.4338888998389363,
+        "test_bpc": 3.4523846159400997,
+        "test_accuracy": 0.2888665997993982,
+        "active_parameters": 3849,
+        "degree_histogram": [
+          153,
+          144,
+          939,
+          276
+        ],
+        "steps": 349,
+        "events": 934,
+        "compute": {
+          "train_ops": 1112682246,
+          "recovery_ops": 0,
+          "evolve_ops": 92363514
+        },
+        "total_ops": 1205045760,
+        "sample_text": "the semess cons ond cradd andate bes on the then canders tend stres ander that s"
+      },
+      "fixed_quadratic": {
+        "label": "fixed_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 2.8886164528082325,
+        "val_bpc": 3.451387348596008,
+        "test_bpc": 3.4250563517313712,
+        "test_accuracy": 0.30892678034102306,
+        "active_parameters": 4023,
+        "degree_histogram": [
+          0,
+          0,
+          1512,
+          0
+        ],
+        "steps": 369,
+        "events": 0,
+        "compute": {
+          "train_ops": 1182835326,
+          "recovery_ops": 0,
+          "evolve_ops": 24531150
+        },
+        "total_ops": 1207366476,
+        "sample_text": "the that an ind and ord pass bathor the necter and and evectar lemont ronders st"
+      },
+      "fixed_scalar": {
+        "label": "fixed_scalar",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "train_bpc": 2.898195824206816,
+        "val_bpc": 3.3963003216755063,
+        "test_bpc": 3.3816652976927912,
+        "test_accuracy": 0.2978936810431294,
+        "active_parameters": 2511,
+        "degree_histogram": [
+          0,
+          1512,
+          0,
+          0
+        ],
+        "steps": 816,
+        "events": 0,
+        "compute": {
+          "train_ops": 1182035160,
+          "recovery_ops": 0,
+          "evolve_ops": 20107500
+        },
+        "total_ops": 1202142660
+      }
+    },
+    {
+      "seed": 4004,
+      "evolving_adaptive": {
+        "label": "evolving_adaptive",
+        "edge_kind": "adaptive",
+        "evolving": true,
+        "train_bpc": 3.043742488501072,
+        "val_bpc": 3.3320570271149754,
+        "test_bpc": 3.3998776247415696,
+        "test_accuracy": 0.30090270812437314,
+        "active_parameters": 3807,
+        "degree_histogram": [
+          190,
+          134,
+          890,
+          298
+        ],
+        "steps": 357,
+        "events": 1148,
+        "compute": {
+          "train_ops": 1129601866,
+          "recovery_ops": 0,
+          "evolve_ops": 76681579
+        },
+        "total_ops": 1206283445,
+        "sample_text": "creront ons on a nerditions senenerition a s aspention prose seathe ste preath a"
+      },
+      "fixed_quadratic": {
+        "label": "fixed_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 2.907144599366991,
+        "val_bpc": 3.371696686618927,
+        "test_bpc": 3.350965852739456,
+        "test_accuracy": 0.30992978936810434,
+        "active_parameters": 4023,
+        "degree_histogram": [
+          0,
+          0,
+          1512,
+          0
+        ],
+        "steps": 369,
+        "events": 0,
+        "compute": {
+          "train_ops": 1182840366,
+          "recovery_ops": 0,
+          "evolve_ops": 24531150
+        },
+        "total_ops": 1207371516,
+        "sample_text": "catute symines ale pomere simed thes intery prime station the catice fetery seme"
+      },
+      "fixed_scalar": {
+        "label": "fixed_scalar",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "train_bpc": 2.8315701588853166,
+        "val_bpc": 3.4025226233896406,
+        "test_bpc": 3.4057822405572487,
+        "test_accuracy": 0.30892678034102306,
+        "active_parameters": 2511,
+        "degree_histogram": [
+          0,
+          1512,
+          0,
+          0
+        ],
+        "steps": 816,
+        "events": 0,
+        "compute": {
+          "train_ops": 1182039660,
+          "recovery_ops": 0,
+          "evolve_ops": 20107500
+        },
+        "total_ops": 1202147160
+      }
+    }
+  ]
+}

@@ -41,6 +41,7 @@ type Record struct {
 	ActiveHidden           int                 `json:"active_hidden"`
 	Parameters             int                 `json:"active_parameters"`
 	FeatureActiveEdges     []int               `json:"feature_active_edges"`
+	DegreeHistogram        [4]int              `json:"degree_histogram"`
 	Compute                evolve.ComputeStats `json:"compute"`
 	Events                 []evolve.Event      `json:"events"`
 }
@@ -57,6 +58,7 @@ type CellResult struct {
 	ActiveHidden       int                 `json:"active_hidden"`
 	ActiveParameters   int                 `json:"active_parameters"`
 	FeatureActiveEdges []int               `json:"feature_active_edges"`
+	DegreeHistogram    [4]int              `json:"degree_histogram"`
 	Steps              int                 `json:"steps"`
 	Compute            evolve.ComputeStats `json:"compute"`
 	TotalOps           int64               `json:"total_ops"`
@@ -64,6 +66,7 @@ type CellResult struct {
 
 type SeedBenchmark struct {
 	Seed               int64      `json:"seed"`
+	EvolvingAdaptive   CellResult `json:"evolving_adaptive"`
 	EvolvingQuadratic  CellResult `json:"evolving_quadratic"`
 	FixedQuadratic     CellResult `json:"fixed_quadratic"`
 	FixedQuadraticInit CellResult `json:"fixed_quadratic_init"`
@@ -79,12 +82,17 @@ type BenchmarkSummary struct {
 	WinsVsFixedQuadratic     int                  `json:"wins_vs_fixed_quadratic"`
 	WinsVsFixedQuadraticInit int                  `json:"wins_vs_fixed_quadratic_init"`
 	WinsVsFixedScalar        int                  `json:"wins_vs_fixed_scalar"`
+	AdaptiveVsFixedQuadratic int                  `json:"adaptive_wins_vs_fixed_quadratic"`
+	AdaptiveVsFixedQuadInit  int                  `json:"adaptive_wins_vs_fixed_quadratic_init"`
+	AdaptiveVsFixedScalar    int                  `json:"adaptive_wins_vs_fixed_scalar"`
 	EvolvingScalarVsMatched  int                  `json:"evolving_scalar_wins_vs_fixed_scalar_matched"`
 	EvolvingScalarVsInit     int                  `json:"evolving_scalar_wins_vs_fixed_scalar_init"`
 	MeanTestLoss             map[string]float64   `json:"mean_test_loss"`
 	MeanTotalOps             map[string]float64   `json:"mean_total_ops"`
+	MeanEvolveOps            map[string]float64   `json:"mean_evolve_ops"`
 	MeanActiveParameters     map[string]float64   `json:"mean_active_parameters"`
 	MeanFeatureEdges         map[string][]float64 `json:"mean_feature_active_edges"`
+	MeanDegreeHistogram      map[string][4]float64 `json:"mean_degree_histogram"`
 	NamingCriterionMet       bool                 `json:"naming_criterion_met"`
 	Seeds                    []SeedBenchmark      `json:"seeds"`
 }
@@ -228,6 +236,7 @@ func runSingle(cfg RunConfig) {
 			ActiveHidden:           net.ActiveHiddenUnits(),
 			Parameters:             net.Parameters(),
 			FeatureActiveEdges:     net.ActiveEdgesPerInput(),
+			DegreeHistogram:        net.DegreeHistogram(),
 			Compute:                net.Compute,
 			Events:                 events,
 		}
@@ -330,6 +339,7 @@ func runEvolvingCell(label string, kind evolve.EdgeKind, cfg RunConfig, train, v
 		ActiveHidden:       net.ActiveHiddenUnits(),
 		ActiveParameters:   net.Parameters(),
 		FeatureActiveEdges: net.ActiveEdgesPerInput(),
+		DegreeHistogram:    net.DegreeHistogram(),
 		Steps:              totalSteps,
 		Compute:            net.Compute,
 		TotalOps:           net.Compute.TotalOps(),
@@ -355,6 +365,7 @@ func runFixedCell(label string, kind evolve.EdgeKind, hiddenCount int, cfg RunCo
 		ActiveHidden:       net.ActiveHiddenUnits(),
 		ActiveParameters:   net.Parameters(),
 		FeatureActiveEdges: net.ActiveEdgesPerInput(),
+		DegreeHistogram:    net.DegreeHistogram(),
 		Steps:              steps,
 		Compute:            net.Compute,
 		TotalOps:           net.Compute.TotalOps(),
@@ -367,15 +378,17 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 		NumSeeds:             numSeeds,
 		MeanTestLoss:         make(map[string]float64),
 		MeanTotalOps:         make(map[string]float64),
+		MeanEvolveOps:        make(map[string]float64),
 		MeanActiveParameters: make(map[string]float64),
 		MeanFeatureEdges:     make(map[string][]float64),
+		MeanDegreeHistogram:  make(map[string][4]float64),
 		Seeds:                make([]SeedBenchmark, 0, numSeeds),
 	}
 
-	fmt.Printf("Running hardened 2x2 matched-compute benchmark: task=%s seeds=%d hidden=%d init_hidden=%d\n",
+	fmt.Printf("Running Stage 1 hardened benchmark: task=%s seeds=%d hidden=%d init_hidden=%d\n",
 		cfg.Task, numSeeds, cfg.HiddenCount, cfg.InitActiveHidden)
 	fmt.Printf("%-5s | %-11s | %-11s | %-11s | %-11s | %-11s | %-11s\n",
-		"seed", "evolve_quad", "fix_quad_10", "fix_quad_in", "fix_scal_eq", "evolve_scal", "fix_scal_es")
+		"seed", "evolve_adap", "evolve_quad", "fix_quad_10", "fix_quad_in", "fix_scal_eq", "evolve_scal")
 
 	for i := 0; i < numSeeds; i++ {
 		s := cfg.Seed + int64(i)
@@ -384,6 +397,7 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 			panic(err)
 		}
 
+		ea := runEvolvingCell("evolving_adaptive", evolve.EdgeAdaptive, cfg, train, val, test, inputDim, s)
 		eq := runEvolvingCell("evolving_quadratic", evolve.EdgeQuadratic, cfg, train, val, test, inputDim, s)
 		fq := runFixedCell("fixed_quadratic", evolve.EdgeQuadratic, cfg.HiddenCount, cfg, train, val, test, inputDim, s, eq.TotalOps)
 		fqInit := runFixedCell("fixed_quadratic_init", evolve.EdgeQuadratic, cfg.InitActiveHidden, cfg, train, val, test, inputDim, s, eq.TotalOps)
@@ -401,6 +415,15 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 		if eq.TestLoss < fs.TestLoss && eq.TotalOps <= fs.TotalOps {
 			summary.WinsVsFixedScalar++
 		}
+		if ea.TestLoss < fq.TestLoss && ea.TotalOps <= fq.TotalOps {
+			summary.AdaptiveVsFixedQuadratic++
+		}
+		if ea.TestLoss < fqInit.TestLoss && ea.TotalOps <= fqInit.TotalOps {
+			summary.AdaptiveVsFixedQuadInit++
+		}
+		if ea.TestLoss < fs.TestLoss && ea.TotalOps <= fs.TotalOps {
+			summary.AdaptiveVsFixedScalar++
+		}
 		if es.TestLoss < fsMatched.TestLoss && es.TotalOps <= fsMatched.TotalOps {
 			summary.EvolvingScalarVsMatched++
 		}
@@ -408,9 +431,10 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 			summary.EvolvingScalarVsInit++
 		}
 
-		for _, c := range []CellResult{eq, fq, fqInit, fs, es, fsMatched, fsInit} {
+		for _, c := range []CellResult{ea, eq, fq, fqInit, fs, es, fsMatched, fsInit} {
 			summary.MeanTestLoss[c.Label] += c.TestLoss / float64(numSeeds)
 			summary.MeanTotalOps[c.Label] += float64(c.TotalOps) / float64(numSeeds)
+			summary.MeanEvolveOps[c.Label] += float64(c.Compute.EvolveOps) / float64(numSeeds)
 			summary.MeanActiveParameters[c.Label] += float64(c.ActiveParameters) / float64(numSeeds)
 			if _, ok := summary.MeanFeatureEdges[c.Label]; !ok {
 				summary.MeanFeatureEdges[c.Label] = make([]float64, inputDim)
@@ -418,10 +442,16 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 			for d, cnt := range c.FeatureActiveEdges {
 				summary.MeanFeatureEdges[c.Label][d] += float64(cnt) / float64(numSeeds)
 			}
+			h := summary.MeanDegreeHistogram[c.Label]
+			for deg := 0; deg < 4; deg++ {
+				h[deg] += float64(c.DegreeHistogram[deg]) / float64(numSeeds)
+			}
+			summary.MeanDegreeHistogram[c.Label] = h
 		}
 
 		summary.Seeds = append(summary.Seeds, SeedBenchmark{
 			Seed:               s,
+			EvolvingAdaptive:   ea,
 			EvolvingQuadratic:  eq,
 			FixedQuadratic:     fq,
 			FixedQuadraticInit: fqInit,
@@ -432,17 +462,18 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 		})
 
 		fmt.Printf("%-5d | %.6f    | %.6f    | %.6f    | %.6f    | %.6f    | %.6f\n",
-			s, eq.TestLoss, fq.TestLoss, fqInit.TestLoss, fs.TestLoss, es.TestLoss, fsMatched.TestLoss)
+			s, ea.TestLoss, eq.TestLoss, fq.TestLoss, fqInit.TestLoss, fs.TestLoss, es.TestLoss)
 	}
 
-	// Naming criterion requires >=10 seeds and >=80% wins against all three hardened controls.
+	// Gate 0 substrate criterion: >=10 seeds and >=80% wins against all three hardened controls.
 	summary.NamingCriterionMet = numSeeds >= 10 &&
 		summary.WinsVsFixedQuadratic*10 >= numSeeds*8 &&
 		summary.WinsVsFixedQuadraticInit*10 >= numSeeds*8 &&
 		summary.WinsVsFixedScalar*10 >= numSeeds*8
 
-	fmt.Println("\nSummary (mean test loss / mean active params / mean total ops / mean active edges per feature):")
+	fmt.Println("\nSummary (mean test loss / mean active params / mean total ops / mean evolve ops / degrees [d0 d1 d2 d3] / feat):")
 	order := []string{
+		"evolving_adaptive",
 		"evolving_quadratic",
 		"fixed_quadratic",
 		"fixed_quadratic_init",
@@ -452,16 +483,21 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 		"fixed_scalar_init",
 	}
 	for _, label := range order {
-		fmt.Printf("  %-22s test=%.6f  params=%5.1f  ops=%9.0f  feat=%s\n",
-			label, summary.MeanTestLoss[label], summary.MeanActiveParameters[label], summary.MeanTotalOps[label],
-			formatFloatSlice(summary.MeanFeatureEdges[label]))
+		h := summary.MeanDegreeHistogram[label]
+		fmt.Printf("  %-22s test=%.6f  params=%5.1f  ops=%9.0f (ev=%7.0f)  deg=[%.1f %.1f %.1f %.1f]  feat=%s\n",
+			label, summary.MeanTestLoss[label], summary.MeanActiveParameters[label],
+			summary.MeanTotalOps[label], summary.MeanEvolveOps[label],
+			h[0], h[1], h[2], h[3], formatFloatSlice(summary.MeanFeatureEdges[label]))
 	}
-	fmt.Printf("Wins (evolving_quadratic vs fixed_quadratic[H=%d] early-stopped):      %d/%d\n", cfg.HiddenCount, summary.WinsVsFixedQuadratic, numSeeds)
-	fmt.Printf("Wins (evolving_quadratic vs fixed_quadratic_init[H=%d] early-stopped): %d/%d\n", cfg.InitActiveHidden, summary.WinsVsFixedQuadraticInit, numSeeds)
-	fmt.Printf("Wins (evolving_quadratic vs fixed_scalar[H=%d] early-stopped):         %d/%d\n", cfg.HiddenCount, summary.WinsVsFixedScalar, numSeeds)
-	fmt.Printf("Wins (evolving_scalar vs fixed_scalar_matched[H=%d] at es.TotalOps):   %d/%d\n", cfg.HiddenCount, summary.EvolvingScalarVsMatched, numSeeds)
-	fmt.Printf("Wins (evolving_scalar vs fixed_scalar_init[H=%d] at es.TotalOps):      %d/%d\n", cfg.InitActiveHidden, summary.EvolvingScalarVsInit, numSeeds)
-	fmt.Printf("Naming criterion met (>=80%% on >=10 seeds vs all hardened controls):   %v\n", summary.NamingCriterionMet)
+	fmt.Printf("Wins (evolving_adaptive vs fixed_quadratic[H=%d] / init[H=%d] / scalar[H=%d]): %d/%d | %d/%d | %d/%d\n",
+		cfg.HiddenCount, cfg.InitActiveHidden, cfg.HiddenCount,
+		summary.AdaptiveVsFixedQuadratic, numSeeds, summary.AdaptiveVsFixedQuadInit, numSeeds, summary.AdaptiveVsFixedScalar, numSeeds)
+	fmt.Printf("Wins (evolving_quadratic vs fixed_quadratic[H=%d] / init[H=%d] / scalar[H=%d]): %d/%d | %d/%d | %d/%d\n",
+		cfg.HiddenCount, cfg.InitActiveHidden, cfg.HiddenCount,
+		summary.WinsVsFixedQuadratic, numSeeds, summary.WinsVsFixedQuadraticInit, numSeeds, summary.WinsVsFixedScalar, numSeeds)
+	fmt.Printf("Wins (evolving_scalar vs fixed_scalar_matched[H=%d] / init[H=%d]):             %d/%d | %d/%d\n",
+		cfg.HiddenCount, cfg.InitActiveHidden, summary.EvolvingScalarVsMatched, numSeeds, summary.EvolvingScalarVsInit, numSeeds)
+	fmt.Printf("Gate 0 substrate criterion met (>=80%% on >=10 seeds vs all hardened controls): %v\n", summary.NamingCriterionMet)
 
 	outPath := filepath.Join("runs", fmt.Sprintf("benchmark_%s_seed%d_n%d.json", cfg.Task, cfg.Seed, numSeeds))
 	out, err := os.Create(outPath)

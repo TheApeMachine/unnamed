@@ -2,7 +2,7 @@
 
 An experimental, self-evolving neural substrate.
 
-The repository deliberately has no project name. The experiment may choose one only after it has produced a reproducible, inspectable result that meets the naming criteria documented in `docs/experiment.md`.
+The repository deliberately has no project name. It remains `unnamed` until a sequence model built on this evolving substrate beats its matched-FLOP fixed control and generates its own name directly from its own learned weights (see `docs/experiment.md`). Gate 0 (Proof of Substrate) passed on 20 unseen seeds.
 
 ## First experiment
 

@@ -41,7 +41,7 @@ func checkFiniteDiff(t *testing.T, name string, n *Network, data []Sample) {
 			t.Errorf("%s edge %d (%d->%d) dA: got %.8f, fd %.8f", name, i, n.Edges[i].From, n.Edges[i].To, gotE[i].a, fdA)
 		}
 
-		if n.EdgeKind == EdgeQuadratic {
+		if n.Edges[i].Degree >= 2 {
 			origB := n.Edges[i].B
 			n.Edges[i].B = origB + eps
 			lp = n.Loss(data, -1)
@@ -51,6 +51,19 @@ func checkFiniteDiff(t *testing.T, name string, n *Network, data []Sample) {
 			fdB := (lp - lm) / (2 * eps)
 			if math.Abs(gotE[i].b-fdB) > tol {
 				t.Errorf("%s edge %d (%d->%d) dB: got %.8f, fd %.8f", name, i, n.Edges[i].From, n.Edges[i].To, gotE[i].b, fdB)
+			}
+		}
+
+		if n.Edges[i].Degree >= 3 {
+			origC := n.Edges[i].C
+			n.Edges[i].C = origC + eps
+			lp = n.Loss(data, -1)
+			n.Edges[i].C = origC - eps
+			lm = n.Loss(data, -1)
+			n.Edges[i].C = origC
+			fdC := (lp - lm) / (2 * eps)
+			if math.Abs(gotE[i].c-fdC) > tol {
+				t.Errorf("%s edge %d (%d->%d) dC: got %.8f, fd %.8f", name, i, n.Edges[i].From, n.Edges[i].To, gotE[i].c, fdC)
 			}
 		}
 	}
@@ -88,6 +101,20 @@ func TestFiniteDifferenceGradients(t *testing.T) {
 		n.Biases[4] = -0.3
 		n.Biases[n.outputNode()] = 0.25
 		checkFiniteDiff(t, "dense_scalar", n, data)
+	})
+
+	t.Run("mixed_degree_1_2_3", func(t *testing.T) {
+		n := NewNetwork(3, 4, EdgeAdaptive, 4, 77)
+		for i := range n.Edges {
+			deg := (i % 3) + 1
+			n.Edges[i].Degree = deg
+			if deg == 3 {
+				n.Edges[i].C = 0.08 * float64((i%5)-2)
+			}
+		}
+		n.Biases[3] = 0.15
+		n.Biases[n.outputNode()] = -0.2
+		checkFiniteDiff(t, "mixed_degree_1_2_3", n, data)
 	})
 
 	t.Run("sparse_orphaned_and_multi_out", func(t *testing.T) {
@@ -334,5 +361,32 @@ func TestGradientGuidedEdgeRegrowth(t *testing.T) {
 	}
 	if math.Abs(ev.After-ev.Before) > 1e-12 {
 		t.Fatalf("edge regrowth was not function-preserving: before=%.12f after=%.12f", ev.Before, ev.After)
+	}
+}
+
+func TestAdaptiveDegreeDemotionAndPromotion(t *testing.T) {
+	train, val, _ := Dataset(200, 29)
+	n := NewNetwork(1, 4, EdgeAdaptive, 4, 19)
+	if err := n.Train(train, 30, TrainConfig{LearningRate: 0.01, Optimizer: OptimizerAdam}); err != nil {
+		t.Fatal(err)
+	}
+	// Trigger promotion on plateau with all hidden units active and all edges active.
+	beforeVal := n.Loss(val, -1)
+	ev, ok := n.regrowFunctionPreserving(val, beforeVal, true)
+	if !ok || ev.Kind != "promote_degree" {
+		t.Fatalf("expected promote_degree event when all edges active, got ok=%v ev=%+v", ok, ev)
+	}
+	if ev.Degree != 3 {
+		t.Fatalf("expected promoted edge degree 3, got %d", ev.Degree)
+	}
+	if math.Abs(ev.After-ev.Before) > 1e-12 {
+		t.Fatalf("degree promotion was not function-preserving: before=%.12f after=%.12f", ev.Before, ev.After)
+	}
+	// Verify promoted cubic coefficient C updates on step 1.
+	if err := n.Train(train, 1, TrainConfig{LearningRate: 0.01, Optimizer: OptimizerAdam}); err != nil {
+		t.Fatal(err)
+	}
+	if n.Edges[ev.Edge].C == 0 {
+		t.Fatalf("promoted cubic edge %d remained stuck at C=0 after training step", ev.Edge)
 	}
 }

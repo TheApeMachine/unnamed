@@ -10,10 +10,26 @@ LR          ?= 0.01
 REL_TOL     ?= 0.01
 PLATEAU     ?= 0.01
 
-.PHONY: run benchmark single test clean
+.PHONY: run benchmark single stage2 stage3 stage3b tinystories test clean
 
 ## Run the 10-seed 2x2 matched-compute evaluation benchmark.
 run: benchmark
+
+## Run the Stage 2 deep multi-class classification benchmark.
+stage2:
+	go run ./cmd/stage2 -seeds $(SEEDS) -seed 2000
+
+## Run the Stage 3 character-level language model BPC benchmark.
+stage3:
+	go run ./cmd/stage3 -seeds 5 -seed 3000
+
+## Run the Stage 3B recurrent PolyGRU BPC benchmark.
+stage3b:
+	go run ./cmd/stage3b -seeds 5 -seed 4000
+
+## Train and evaluate PolyGRU on TinyStories (1M chars, matched FLOPs).
+tinystories:
+	go run ./cmd/stage3b -corpus data/tinystories_1m.txt -emb 8 -hidden 48 -chunk 32 -budget 4000000000 -seeds 3 -seed 5000
 
 benchmark:
 	go run ./cmd/experiment -benchmark \

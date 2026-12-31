@@ -2,7 +2,7 @@
 
 ## Hypothesis
 
-A network with learnable function-valued connections can use measured contribution to remove unnecessary computation, and selectively restore capacity when validation evidence indicates underfitting.
+A network with learnable function-valued connections can use measured contribution to remove unnecessary computation, adapt per-edge nonlinear resolution, and selectively restore capacity when validation evidence indicates underfitting.
 
 ## Avoiding self-deception
 
@@ -10,30 +10,40 @@ A network with learnable function-valued connections can use measured contributi
 - Only train on the training split.
 - Use validation loss for pruning/regrowth decisions and early-stopping checkpoints.
 - Evaluate the test split once at the end.
-- Record seeds, full configuration, architecture, loss, active edge count, per-feature active edges, parameter count, measured FLOPs, and structural events.
-- Compare against hardened fixed-topology controls (both full-width and matched-initial-width, scalar and quadratic, with validation early stopping and cosine LR decay) at matched or lower measured compute before making claims.
+- Record seeds, full configuration, architecture, loss, active edge count, per-feature active edges, degree histogram, parameter count, measured FLOPs, and structural events.
+- Compare against hardened fixed-topology controls (both full-width and matched-initial-width, scalar and polynomial, with validation early stopping and cosine LR decay) at matched or lower measured compute before making claims.
+- Never claim a milestone on seeds used during hyperparameter or algorithm iteration; freeze code and evaluate on fresh unseen seeds.
 
-## Naming criterion
+## Gates
 
-The architecture may propose a name only after:
-1. at least 10 independent seeds have completed;
-2. the evolving system has beaten all hardened fixed-topology baselines (full-width quadratic, matched-initial-width quadratic, and scalar) on held-out test loss at a matched or lower measured compute budget in at least 8 seeds;
-3. the result has been reproduced from recorded configuration and seeds;
-4. the name proposal and its evidence are emitted as an auditable artifact.
+### Gate 0 — Proof of Substrate (PASSED)
 
-Until then, the repository remains `unnamed`.
+Demonstrated on frozen v3 across 20 unseen seeds (`1000..1019`) on `multidim_sparse` at strictly matched FLOPs against all three hardened early-stopped controls (`runs/benchmark_multidim_sparse_seed1000_n20.json`):
+- `evolving_quadratic` vs `fixed_quadratic[H=10]` (early-stopped): **18/20 (90%)**
+- `evolving_quadratic` vs `fixed_scalar[H=10]` (early-stopped): **17/20 (85%)**
+- `evolving_quadratic` vs `fixed_quadratic_init[H=6]` (early-stopped): **16/20 (80%)**
+- `evolving_scalar` vs `fixed_scalar_matched[H=10]` and `fixed_scalar_init[H=6]`: **20/20 (100%)**
 
-## Current substrate
+Dense 1D control (`runs/benchmark_1d_noisy_seed1000_n10.json`, 10 unseen seeds): `evolving_quadratic` achieved lowest mean test MSE (`0.014981`) and tied early-stopped fixed quadratic baselines (`5/10`), establishing the boundary where sparse structural evolution wins (multi-dimensional tasks with irrelevant features) vs. ties (dense 1D).
 
-Each edge uses an orthogonal 2nd-order Legendre basis `a*x + b*(1.5*x² - 0.5)` (with a scalar control `a*x`) and each hidden/output node has its own scalar bias. Because `E[1.5*x² - 0.5] = 0` on `[-1, 1]`, the quadratic term is orthogonal to both the linear term and the node bias, preventing monomial bias leakage during ablation. Hidden nodes sum incoming edge outputs plus node bias and apply `tanh`.
+### Stage 1 — Scalable Evolution (`O(1)` Taylor Pruning + Adaptive Degree)
 
-The quadratic edge is a deliberately simple experimental primitive. It is not an LLM and not a miniature transformer. The experiment tests the more modest claim that replacing scalar weights with learnable functions can be useful when paired with structural evolution.
+- Replace `O(E)` per-edge ablation passes with `O(1)` single-pass Taylor saliency scoring (`|g·w|`) plus group verification so evolution scales to thousands of edges.
+- Allow each edge to adapt its own orthogonal Legendre polynomial degree (`0` pruned ↔ `1` scalar ↔ `2` quadratic $P_2$ ↔ `3` cubic $P_3$).
+- Falsifiable check: match or beat v3 on the same 20 unseen `multidim_sparse` seeds at lower measured FLOPs.
 
-## Evolution policy (v3)
+### Final Gate — Self-Naming (UNMET)
 
-- Train with Adam (or SGD) and cosine learning-rate decay (`minLR = 0.25 * baseLR`) on training data, counting exact forward/backward/update FLOPs.
-- After warmup, rank active edges once per generation (`O(E)`) by validation ablation loss, then prune in ranked order subject to a cumulative relative validation tolerance and a per-generation prune fraction cap.
-- Clean up forward orphans (incoming edges of pruned hidden units) and fold reverse orphans (zero-input hidden units computing a static `tanh(bias)`) exactly into the output bias.
-- Before the final generation, when validation loss plateaus relative to best-so-far validation loss and is not actively diverging from training loss (trajectory overfitting guard: `val` rising while `train` falling), regrow a full inactive hidden unit (random incoming weights + zero outgoing weights) or—if all units are active and no edges were pruned—the highest-gradient-magnitude inactive input edge (`hypot(dL/dA, dL/dB)`, zero weights) so regrowth is function-preserving.
-- Structural changes are followed by a short recovery-training phase.
-- All changes are logged. No silent fallback or hidden architecture mutation.
+The repository remains `unnamed` until a sequence/language model built on this evolving substrate:
+1. beats its matched-FLOP fixed-topology sequence baseline on held-out loss (BPC/perplexity);
+2. generates its own name directly from its own learned weights (no external LLM or hardcoded word bank);
+3. emits an auditable artifact recording the exact prompt, checkpoint hash, token-by-token logits/probabilities, entropy, and evolutionary history.
+
+## Current substrate (Stage 1)
+
+Each edge uses an orthogonal Legendre polynomial basis up to its active degree $d \in \{0, 1, 2, 3\}$:
+- $P_1(v) = v$
+- $P_2(v) = 1.5 v^2 - 0.5$
+- $P_3(v) = 2.5 v^3 - 1.5 v$
+
+All three basis terms are mutually orthogonal on $[-1, 1]$ and orthogonal to the per-node scalar bias. Hidden nodes sum incoming edge outputs plus node bias and apply `tanh`.

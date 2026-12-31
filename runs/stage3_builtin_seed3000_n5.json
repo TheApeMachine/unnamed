@@ -1,0 +1,966 @@
+{
+  "config": {
+    "corpus": "builtin",
+    "vocab_size": 32,
+    "context_len": 6,
+    "embed_dim": 4,
+    "hidden_widths": [
+      24
+    ],
+    "batch_size": 32,
+    "budget_ops": 1200000000,
+    "evolve_fracs": [
+      0.35,
+      0.65
+    ],
+    "learning_rate": 0.015,
+    "rel_tolerance": 0.002,
+    "plateau_threshold": 0.01,
+    "max_prune_fraction": 0.1,
+    "seed": 3000,
+    "num_seeds": 5
+  },
+  "adaptive_wins_vs_fixed_quadratic": 0,
+  "adaptive_wins_vs_fixed_scalar": 5,
+  "quadratic_wins_vs_fixed_quadratic": 0,
+  "quadratic_wins_vs_fixed_scalar": 5,
+  "evolving_scalar_wins_vs_fixed_scalar": 0,
+  "mean_test_bpc": {
+    "evolving_adaptive": 2.496714064909755,
+    "evolving_quadratic": 2.3832244657906503,
+    "evolving_scalar": 2.779413690308378,
+    "fixed_quadratic": 2.1312050227487016,
+    "fixed_scalar": 2.5701912144712358
+  },
+  "mean_test_accuracy": {
+    "evolving_adaptive": 0.47603748326639894,
+    "evolving_quadratic": 0.5009370816599732,
+    "evolving_scalar": 0.40923694779116465,
+    "fixed_quadratic": 0.5564926372155288,
+    "fixed_scalar": 0.45220883534136547
+  },
+  "mean_active_parameters": {
+    "evolving_adaptive": 2456.2,
+    "evolving_quadratic": 2604,
+    "evolving_scalar": 1394,
+    "fixed_quadratic": 2872,
+    "fixed_scalar": 1528
+  },
+  "mean_steps": {
+    "evolving_adaptive": 1323.8,
+    "evolving_quadratic": 1320,
+    "evolving_scalar": 3783,
+    "fixed_quadratic": 1364,
+    "fixed_scalar": 3756
+  },
+  "mean_total_ops": {
+    "evolving_adaptive": 1204738759.6,
+    "evolving_quadratic": 1206188947.2,
+    "evolving_scalar": 1201799768,
+    "fixed_quadratic": 1205252056,
+    "fixed_scalar": 1201944672
+  },
+  "mean_evolve_ops": {
+    "evolving_adaptive": 162737152,
+    "evolving_quadratic": 143238963.2,
+    "evolving_scalar": 86126592,
+    "fixed_quadratic": 67092480,
+    "fixed_scalar": 56770560
+  },
+  "mean_degree_histogram": {
+    "evolving_adaptive": [
+      185.60000000000002,
+      143.20000000000002,
+      916.6000000000001,
+      98.6
+    ],
+    "evolving_quadratic": [
+      134,
+      0,
+      1210,
+      0
+    ],
+    "evolving_scalar": [
+      134,
+      1210,
+      0,
+      0
+    ],
+    "fixed_quadratic": [
+      0,
+      0,
+      1344,
+      0
+    ],
+    "fixed_scalar": [
+      0,
+      1344,
+      0,
+      0
+    ]
+  },
+  "mean_context_pos_active_edges": {
+    "evolving_adaptive": [
+      73.8,
+      77,
+      79.19999999999999,
+      79.6,
+      79.6,
+      87
+    ],
+    "evolving_quadratic": [
+      81.6,
+      80.2,
+      83.6,
+      84.8,
+      82.39999999999999,
+      89
+    ],
+    "evolving_scalar": [
+      85.60000000000001,
+      85.80000000000001,
+      85,
+      85.8,
+      85.2,
+      89.6
+    ],
+    "fixed_quadratic": [
+      96,
+      96,
+      96,
+      96,
+      96,
+      96
+    ],
+    "fixed_scalar": [
+      96,
+      96,
+      96,
+      96,
+      96,
+      96
+    ]
+  },
+  "seeds": [
+    {
+      "seed": 3000,
+      "evolving_adaptive": {
+        "label": "evolving_adaptive",
+        "edge_kind": "adaptive",
+        "evolving": true,
+        "train_bpc": 2.4337068338563457,
+        "val_bpc": 2.39280930785394,
+        "test_bpc": 2.521067527499371,
+        "test_accuracy": 0.47724230254350736,
+        "active_parameters": 2535,
+        "degree_histogram": [
+          183,
+          88,
+          956,
+          117
+        ],
+        "context_pos_active_edges": [
+          80,
+          79,
+          77,
+          75,
+          83,
+          89
+        ],
+        "steps": 1278,
+        "events": 656,
+        "compute": {
+          "train_ops": 1025206682,
+          "recovery_ops": 0,
+          "evolve_ops": 179518976
+        },
+        "total_ops": 1204725658,
+        "sample_text": "inen roneacthe charing the darations. eddes and when sea fas"
+      },
+      "evolving_quadratic": {
+        "label": "evolving_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": true,
+        "train_bpc": 2.350688561880294,
+        "val_bpc": 2.370661717648054,
+        "test_bpc": 2.41581518946651,
+        "test_accuracy": 0.4959839357429719,
+        "active_parameters": 2604,
+        "degree_histogram": [
+          134,
+          0,
+          1210,
+          0
+        ],
+        "context_pos_active_edges": [
+          88,
+          85,
+          83,
+          80,
+          80,
+          90
+        ],
+        "steps": 1320,
+        "events": 402,
+        "compute": {
+          "train_ops": 1062948912,
+          "recovery_ops": 0,
+          "evolve_ops": 143219712
+        },
+        "total_ops": 1206168624
+      },
+      "fixed_quadratic": {
+        "label": "fixed_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 2.152418070688061,
+        "val_bpc": 2.1900564097244275,
+        "test_bpc": 2.1844042500286633,
+        "test_accuracy": 0.5381526104417671,
+        "active_parameters": 2872,
+        "degree_histogram": [
+          0,
+          0,
+          1344,
+          0
+        ],
+        "context_pos_active_edges": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "steps": 1364,
+        "events": 0,
+        "compute": {
+          "train_ops": 1138159224,
+          "recovery_ops": 0,
+          "evolve_ops": 67092480
+        },
+        "total_ops": 1205251704
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "train_bpc": 2.8116439671928286,
+        "val_bpc": 2.704449648627385,
+        "test_bpc": 2.7615690373578436,
+        "test_accuracy": 0.4109772423025435,
+        "active_parameters": 1394,
+        "degree_histogram": [
+          134,
+          1210,
+          0,
+          0
+        ],
+        "context_pos_active_edges": [
+          87,
+          90,
+          86,
+          82,
+          86,
+          85
+        ],
+        "steps": 3783,
+        "events": 402,
+        "compute": {
+          "train_ops": 1115670688,
+          "recovery_ops": 0,
+          "evolve_ops": 86131712
+        },
+        "total_ops": 1201802400
+      },
+      "fixed_scalar": {
+        "label": "fixed_scalar",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "train_bpc": 2.653274982125321,
+        "val_bpc": 2.606118013080006,
+        "test_bpc": 2.6268944244636865,
+        "test_accuracy": 0.4457831325301205,
+        "active_parameters": 1528,
+        "degree_histogram": [
+          0,
+          1344,
+          0,
+          0
+        ],
+        "context_pos_active_edges": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "steps": 3756,
+        "events": 0,
+        "compute": {
+          "train_ops": 1145171400,
+          "recovery_ops": 0,
+          "evolve_ops": 56770560
+        },
+        "total_ops": 1201941960
+      }
+    },
+    {
+      "seed": 3001,
+      "evolving_adaptive": {
+        "label": "evolving_adaptive",
+        "edge_kind": "adaptive",
+        "evolving": true,
+        "train_bpc": 2.3920010640363296,
+        "val_bpc": 2.361620790428862,
+        "test_bpc": 2.4712348265022706,
+        "test_accuracy": 0.4825970548862115,
+        "active_parameters": 2441,
+        "degree_histogram": [
+          179,
+          173,
+          892,
+          100
+        ],
+        "context_pos_active_edges": [
+          74,
+          72,
+          83,
+          82,
+          86,
+          84
+        ],
+        "steps": 1342,
+        "events": 755,
+        "compute": {
+          "train_ops": 1053106300,
+          "recovery_ops": 0,
+          "evolve_ops": 151656448
+        },
+        "total_ops": 1204762748,
+        "sample_text": "the paster the pass a prard mefionter tratul stal onsurat of"
+      },
+      "evolving_quadratic": {
+        "label": "evolving_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": true,
+        "train_bpc": 2.2918611283524046,
+        "val_bpc": 2.301273995288225,
+        "test_bpc": 2.3510090467828477,
+        "test_accuracy": 0.5046854082998661,
+        "active_parameters": 2604,
+        "degree_histogram": [
+          134,
+          0,
+          1210,
+          0
+        ],
+        "context_pos_active_edges": [
+          82,
+          77,
+          86,
+          88,
+          87,
+          86
+        ],
+        "steps": 1320,
+        "events": 402,
+        "compute": {
+          "train_ops": 1062950952,
+          "recovery_ops": 0,
+          "evolve_ops": 143242240
+        },
+        "total_ops": 1206193192
+      },
+      "fixed_quadratic": {
+        "label": "fixed_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 2.0785586903665854,
+        "val_bpc": 2.1407638297674256,
+        "test_bpc": 2.0695502340740974,
+        "test_accuracy": 0.5662650602409639,
+        "active_parameters": 2872,
+        "degree_histogram": [
+          0,
+          0,
+          1344,
+          0
+        ],
+        "context_pos_active_edges": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "steps": 1364,
+        "events": 0,
+        "compute": {
+          "train_ops": 1138159904,
+          "recovery_ops": 0,
+          "evolve_ops": 67092480
+        },
+        "total_ops": 1205252384
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "train_bpc": 2.6875064216035183,
+        "val_bpc": 2.6598674659656827,
+        "test_bpc": 2.7057788409121675,
+        "test_accuracy": 0.42168674698795183,
+        "active_parameters": 1394,
+        "degree_histogram": [
+          134,
+          1210,
+          0,
+          0
+        ],
+        "context_pos_active_edges": [
+          83,
+          86,
+          85,
+          86,
+          85,
+          90
+        ],
+        "steps": 3783,
+        "events": 402,
+        "compute": {
+          "train_ops": 1115673168,
+          "recovery_ops": 0,
+          "evolve_ops": 86124544
+        },
+        "total_ops": 1201797712
+      },
+      "fixed_scalar": {
+        "label": "fixed_scalar",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "train_bpc": 2.54627541047796,
+        "val_bpc": 2.5688441979127994,
+        "test_bpc": 2.554761842405913,
+        "test_accuracy": 0.4571619812583668,
+        "active_parameters": 1528,
+        "degree_histogram": [
+          0,
+          1344,
+          0,
+          0
+        ],
+        "context_pos_active_edges": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "steps": 3756,
+        "events": 0,
+        "compute": {
+          "train_ops": 1145174280,
+          "recovery_ops": 0,
+          "evolve_ops": 56770560
+        },
+        "total_ops": 1201944840
+      }
+    },
+    {
+      "seed": 3002,
+      "evolving_adaptive": {
+        "label": "evolving_adaptive",
+        "edge_kind": "adaptive",
+        "evolving": true,
+        "train_bpc": 2.4450960257781214,
+        "val_bpc": 2.358279876463915,
+        "test_bpc": 2.5013777175753775,
+        "test_accuracy": 0.48058902275769744,
+        "active_parameters": 2431,
+        "degree_histogram": [
+          187,
+          173,
+          878,
+          106
+        ],
+        "context_pos_active_edges": [
+          76,
+          82,
+          77,
+          81,
+          78,
+          87
+        ],
+        "steps": 1344,
+        "events": 753,
+        "compute": {
+          "train_ops": 1053261494,
+          "recovery_ops": 0,
+          "evolve_ops": 151400960
+        },
+        "total_ops": 1204662454,
+        "sample_text": "acrore teronge when shreating pumerationshege every the dron"
+      },
+      "evolving_quadratic": {
+        "label": "evolving_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": true,
+        "train_bpc": 2.3600291568264113,
+        "val_bpc": 2.2900067142860454,
+        "test_bpc": 2.4190789769429446,
+        "test_accuracy": 0.49129852744310576,
+        "active_parameters": 2604,
+        "degree_histogram": [
+          134,
+          0,
+          1210,
+          0
+        ],
+        "context_pos_active_edges": [
+          80,
+          82,
+          84,
+          85,
+          81,
+          88
+        ],
+        "steps": 1320,
+        "events": 402,
+        "compute": {
+          "train_ops": 1062951032,
+          "recovery_ops": 0,
+          "evolve_ops": 143244288
+        },
+        "total_ops": 1206195320
+      },
+      "fixed_quadratic": {
+        "label": "fixed_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 2.1039522050379214,
+        "val_bpc": 2.160043577713647,
+        "test_bpc": 2.14628871079775,
+        "test_accuracy": 0.5582329317269076,
+        "active_parameters": 2872,
+        "degree_histogram": [
+          0,
+          0,
+          1344,
+          0
+        ],
+        "context_pos_active_edges": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "steps": 1364,
+        "events": 0,
+        "compute": {
+          "train_ops": 1138160584,
+          "recovery_ops": 0,
+          "evolve_ops": 67092480
+        },
+        "total_ops": 1205253064
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "train_bpc": 2.9695587064541438,
+        "val_bpc": 2.8491857018135285,
+        "test_bpc": 3.0215797164563636,
+        "test_accuracy": 0.3413654618473896,
+        "active_parameters": 1394,
+        "degree_histogram": [
+          134,
+          1210,
+          0,
+          0
+        ],
+        "context_pos_active_edges": [
+          91,
+          82,
+          87,
+          87,
+          85,
+          93
+        ],
+        "steps": 3783,
+        "events": 402,
+        "compute": {
+          "train_ops": 1115675728,
+          "recovery_ops": 0,
+          "evolve_ops": 86121472
+        },
+        "total_ops": 1201797200
+      },
+      "fixed_scalar": {
+        "label": "fixed_scalar",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "train_bpc": 2.6104003088056866,
+        "val_bpc": 2.6044925884423256,
+        "test_bpc": 2.5444437725511335,
+        "test_accuracy": 0.4571619812583668,
+        "active_parameters": 1528,
+        "degree_histogram": [
+          0,
+          1344,
+          0,
+          0
+        ],
+        "context_pos_active_edges": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "steps": 3756,
+        "events": 0,
+        "compute": {
+          "train_ops": 1145176360,
+          "recovery_ops": 0,
+          "evolve_ops": 56770560
+        },
+        "total_ops": 1201946920
+      }
+    },
+    {
+      "seed": 3003,
+      "evolving_adaptive": {
+        "label": "evolving_adaptive",
+        "edge_kind": "adaptive",
+        "evolving": true,
+        "train_bpc": 2.454901838198319,
+        "val_bpc": 2.2987020063015393,
+        "test_bpc": 2.4724539357449236,
+        "test_accuracy": 0.4779116465863454,
+        "active_parameters": 2448,
+        "degree_histogram": [
+          180,
+          170,
+          888,
+          106
+        ],
+        "context_pos_active_edges": [
+          70,
+          77,
+          81,
+          85,
+          71,
+          90
+        ],
+        "steps": 1339,
+        "events": 755,
+        "compute": {
+          "train_ops": 1052818150,
+          "recovery_ops": 0,
+          "evolve_ops": 151765504
+        },
+        "total_ops": 1204583654,
+        "sample_text": "the eror anthen then bathuing pro pare chepere sithic oderat"
+      },
+      "evolving_quadratic": {
+        "label": "evolving_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": true,
+        "train_bpc": 2.335564483284465,
+        "val_bpc": 2.30742550602825,
+        "test_bpc": 2.3683554237098496,
+        "test_accuracy": 0.5040160642570282,
+        "active_parameters": 2604,
+        "degree_histogram": [
+          134,
+          0,
+          1210,
+          0
+        ],
+        "context_pos_active_edges": [
+          75,
+          81,
+          88,
+          85,
+          79,
+          92
+        ],
+        "steps": 1320,
+        "events": 402,
+        "compute": {
+          "train_ops": 1062950552,
+          "recovery_ops": 0,
+          "evolve_ops": 143242240
+        },
+        "total_ops": 1206192792
+      },
+      "fixed_quadratic": {
+        "label": "fixed_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 2.1598534172688653,
+        "val_bpc": 2.131182712819421,
+        "test_bpc": 2.154458819950831,
+        "test_accuracy": 0.5522088353413654,
+        "active_parameters": 2872,
+        "degree_histogram": [
+          0,
+          0,
+          1344,
+          0
+        ],
+        "context_pos_active_edges": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "steps": 1364,
+        "events": 0,
+        "compute": {
+          "train_ops": 1138160024,
+          "recovery_ops": 0,
+          "evolve_ops": 67092480
+        },
+        "total_ops": 1205252504
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "train_bpc": 2.8163904421578776,
+        "val_bpc": 2.6712020582469473,
+        "test_bpc": 2.6809003297009095,
+        "test_accuracy": 0.4344042838018742,
+        "active_parameters": 1394,
+        "degree_histogram": [
+          134,
+          1210,
+          0,
+          0
+        ],
+        "context_pos_active_edges": [
+          86,
+          83,
+          85,
+          89,
+          85,
+          87
+        ],
+        "steps": 3783,
+        "events": 402,
+        "compute": {
+          "train_ops": 1115674768,
+          "recovery_ops": 0,
+          "evolve_ops": 86132736
+        },
+        "total_ops": 1201807504
+      },
+      "fixed_scalar": {
+        "label": "fixed_scalar",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "train_bpc": 2.6521003991538037,
+        "val_bpc": 2.577403900362267,
+        "test_bpc": 2.522699117300893,
+        "test_accuracy": 0.45113788487282463,
+        "active_parameters": 1528,
+        "degree_histogram": [
+          0,
+          1344,
+          0,
+          0
+        ],
+        "context_pos_active_edges": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "steps": 3756,
+        "events": 0,
+        "compute": {
+          "train_ops": 1145175880,
+          "recovery_ops": 0,
+          "evolve_ops": 56770560
+        },
+        "total_ops": 1201946440
+      }
+    },
+    {
+      "seed": 3004,
+      "evolving_adaptive": {
+        "label": "evolving_adaptive",
+        "edge_kind": "adaptive",
+        "evolving": true,
+        "train_bpc": 2.385383862892959,
+        "val_bpc": 2.3549246321350013,
+        "test_bpc": 2.5174363172268306,
+        "test_accuracy": 0.46184738955823296,
+        "active_parameters": 2426,
+        "degree_histogram": [
+          199,
+          112,
+          969,
+          64
+        ],
+        "context_pos_active_edges": [
+          69,
+          75,
+          78,
+          75,
+          80,
+          85
+        ],
+        "steps": 1316,
+        "events": 533,
+        "compute": {
+          "train_ops": 1025615412,
+          "recovery_ops": 0,
+          "evolve_ops": 179343872
+        },
+        "total_ops": 1204959284,
+        "sample_text": "chalaction pred an extiond the sostictired a fhe sith cradib"
+      },
+      "evolving_quadratic": {
+        "label": "evolving_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": true,
+        "train_bpc": 2.2516037499280883,
+        "val_bpc": 2.226305591999063,
+        "test_bpc": 2.3618636920510996,
+        "test_accuracy": 0.5087014725568942,
+        "active_parameters": 2604,
+        "degree_histogram": [
+          134,
+          0,
+          1210,
+          0
+        ],
+        "context_pos_active_edges": [
+          83,
+          76,
+          77,
+          86,
+          85,
+          89
+        ],
+        "steps": 1320,
+        "events": 402,
+        "compute": {
+          "train_ops": 1062948472,
+          "recovery_ops": 0,
+          "evolve_ops": 143246336
+        },
+        "total_ops": 1206194808
+      },
+      "fixed_quadratic": {
+        "label": "fixed_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 2.1206534893200457,
+        "val_bpc": 2.1055118934861805,
+        "test_bpc": 2.101323098892165,
+        "test_accuracy": 0.5676037483266398,
+        "active_parameters": 2872,
+        "degree_histogram": [
+          0,
+          0,
+          1344,
+          0
+        ],
+        "context_pos_active_edges": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "steps": 1364,
+        "events": 0,
+        "compute": {
+          "train_ops": 1138158144,
+          "recovery_ops": 0,
+          "evolve_ops": 67092480
+        },
+        "total_ops": 1205250624
+      },
+      "evolving_scalar": {
+        "label": "evolving_scalar",
+        "edge_kind": "scalar",
+        "evolving": true,
+        "train_bpc": 2.736051980396538,
+        "val_bpc": 2.6662405794592248,
+        "test_bpc": 2.7272405271146054,
+        "test_accuracy": 0.43775100401606426,
+        "active_parameters": 1394,
+        "degree_histogram": [
+          134,
+          1210,
+          0,
+          0
+        ],
+        "context_pos_active_edges": [
+          81,
+          88,
+          82,
+          85,
+          85,
+          93
+        ],
+        "steps": 3783,
+        "events": 402,
+        "compute": {
+          "train_ops": 1115671528,
+          "recovery_ops": 0,
+          "evolve_ops": 86122496
+        },
+        "total_ops": 1201794024
+      },
+      "fixed_scalar": {
+        "label": "fixed_scalar",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "train_bpc": 2.6350602536454875,
+        "val_bpc": 2.578100023792002,
+        "test_bpc": 2.602156915634552,
+        "test_accuracy": 0.4497991967871486,
+        "active_parameters": 1528,
+        "degree_histogram": [
+          0,
+          1344,
+          0,
+          0
+        ],
+        "context_pos_active_edges": [
+          96,
+          96,
+          96,
+          96,
+          96,
+          96
+        ],
+        "steps": 3756,
+        "events": 0,
+        "compute": {
+          "train_ops": 1145172640,
+          "recovery_ops": 0,
+          "evolve_ops": 56770560
+        },
+        "total_ops": 1201943200
+      }
+    }
+  ]
+}
