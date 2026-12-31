@@ -192,7 +192,7 @@ func runSingle(cfg RunConfig) {
 				PrevTrainLoss:    prevTrain,
 				PrevValLoss:      prevVal,
 				AllowPrune:       true,
-				AllowRegrow:      true,
+				AllowRegrow:      generation < cfg.Generations-1,
 			}
 			events = net.Evolve(validation, bestVal, evolveCfg)
 		}
@@ -292,7 +292,7 @@ func runEvolvingCell(label string, kind evolve.EdgeKind, cfg RunConfig, train, v
 				PrevTrainLoss:    prevTrain,
 				PrevValLoss:      prevVal,
 				AllowPrune:       true,
-				AllowRegrow:      true,
+				AllowRegrow:      gen < cfg.Generations-1,
 			}
 			events = net.Evolve(val, bestVal, evolveCfg)
 		}
@@ -435,10 +435,11 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 			s, eq.TestLoss, fq.TestLoss, fqInit.TestLoss, fs.TestLoss, es.TestLoss, fsMatched.TestLoss)
 	}
 
+	// Naming criterion requires >=10 seeds and >=80% wins against all three hardened controls.
 	summary.NamingCriterionMet = numSeeds >= 10 &&
-		summary.WinsVsFixedQuadratic >= 8 &&
-		summary.WinsVsFixedQuadraticInit >= 8 &&
-		summary.WinsVsFixedScalar >= 8
+		summary.WinsVsFixedQuadratic*10 >= numSeeds*8 &&
+		summary.WinsVsFixedQuadraticInit*10 >= numSeeds*8 &&
+		summary.WinsVsFixedScalar*10 >= numSeeds*8
 
 	fmt.Println("\nSummary (mean test loss / mean active params / mean total ops / mean active edges per feature):")
 	order := []string{
@@ -460,9 +461,9 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 	fmt.Printf("Wins (evolving_quadratic vs fixed_scalar[H=%d] early-stopped):         %d/%d\n", cfg.HiddenCount, summary.WinsVsFixedScalar, numSeeds)
 	fmt.Printf("Wins (evolving_scalar vs fixed_scalar_matched[H=%d] at es.TotalOps):   %d/%d\n", cfg.HiddenCount, summary.EvolvingScalarVsMatched, numSeeds)
 	fmt.Printf("Wins (evolving_scalar vs fixed_scalar_init[H=%d] at es.TotalOps):      %d/%d\n", cfg.InitActiveHidden, summary.EvolvingScalarVsInit, numSeeds)
-	fmt.Printf("Naming criterion met (>=8/10 vs all hardened controls):                %v\n", summary.NamingCriterionMet)
+	fmt.Printf("Naming criterion met (>=80%% on >=10 seeds vs all hardened controls):   %v\n", summary.NamingCriterionMet)
 
-	outPath := filepath.Join("runs", fmt.Sprintf("benchmark_%s.json", cfg.Task))
+	outPath := filepath.Join("runs", fmt.Sprintf("benchmark_%s_seed%d_n%d.json", cfg.Task, cfg.Seed, numSeeds))
 	out, err := os.Create(outPath)
 	if err != nil {
 		panic(err)

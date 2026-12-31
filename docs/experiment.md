@@ -29,11 +29,11 @@ Each edge uses an orthogonal 2nd-order Legendre basis `a*x + b*(1.5*x² - 0.5)` 
 
 The quadratic edge is a deliberately simple experimental primitive. It is not an LLM and not a miniature transformer. The experiment tests the more modest claim that replacing scalar weights with learnable functions can be useful when paired with structural evolution.
 
-## Evolution policy (v2)
+## Evolution policy (v3)
 
-- Train with Adam (or SGD) and cosine learning-rate decay on training data, counting exact forward/backward/update FLOPs.
+- Train with Adam (or SGD) and cosine learning-rate decay (`minLR = 0.25 * baseLR`) on training data, counting exact forward/backward/update FLOPs.
 - After warmup, rank active edges once per generation (`O(E)`) by validation ablation loss, then prune in ranked order subject to a cumulative relative validation tolerance and a per-generation prune fraction cap.
 - Clean up forward orphans (incoming edges of pruned hidden units) and fold reverse orphans (zero-input hidden units computing a static `tanh(bias)`) exactly into the output bias.
-- When no edges were pruned, validation loss plateaus relative to best-so-far validation loss, and training loss is not overfitting below validation loss, regrow a full inactive hidden unit (random incoming weights + zero outgoing weights) or the highest-gradient-magnitude inactive input edge (RigL-style, zero weights) so regrowth is function-preserving.
+- Before the final generation, when validation loss plateaus relative to best-so-far validation loss and is not actively diverging from training loss (trajectory overfitting guard: `val` rising while `train` falling), regrow a full inactive hidden unit (random incoming weights + zero outgoing weights) or—if all units are active and no edges were pruned—the highest-gradient-magnitude inactive input edge (`hypot(dL/dA, dL/dB)`, zero weights) so regrowth is function-preserving.
 - Structural changes are followed by a short recovery-training phase.
 - All changes are logged. No silent fallback or hidden architecture mutation.
