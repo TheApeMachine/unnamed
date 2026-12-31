@@ -1,0 +1,175 @@
+{
+  "config": {
+    "corpus": "tinystories_1m",
+    "vocab_size": 67,
+    "embed_dim": 12,
+    "hidden_dim": 96,
+    "init_hidden": 48,
+    "chunk_len": 48,
+    "budget_ops": 60000000000,
+    "evolve_fracs": [
+      0.35,
+      0.65
+    ],
+    "learning_rate": 0.015,
+    "rel_tolerance": 0.002,
+    "max_prune_fraction": 0.1,
+    "prompt": "Once upon a time, ",
+    "seed": 5000,
+    "num_seeds": 1
+  },
+  "adaptive_wins_vs_fixed_quadratic": 1,
+  "adaptive_wins_vs_fixed_scalar": 1,
+  "quadratic_wins_vs_fixed_scalar": 1,
+  "mean_test_bpc": {
+    "evolving_adaptive": 2.270445237206161,
+    "fixed_quadratic": 2.3624577746030635,
+    "fixed_scalar": 2.564801118695112
+  },
+  "mean_test_perplexity": {
+    "evolving_adaptive": 4.824720061593385,
+    "fixed_quadratic": 5.142456819190209,
+    "fixed_scalar": 5.916734335184531
+  },
+  "mean_test_accuracy": {
+    "evolving_adaptive": 0.5391347836959239,
+    "fixed_quadratic": 0.5218804701175294,
+    "fixed_scalar": 0.4728682170542636
+  },
+  "mean_word_hit_rate": {
+    "evolving_adaptive": 0.8260869565217391,
+    "fixed_quadratic": 0.8,
+    "fixed_scalar": 0.6
+  },
+  "mean_active_parameters": {
+    "evolving_adaptive": 43614,
+    "fixed_quadratic": 45031,
+    "fixed_scalar": 28231
+  },
+  "mean_steps": {
+    "evolving_adaptive": 772,
+    "fixed_quadratic": 421,
+    "fixed_scalar": 927
+  },
+  "mean_total_ops": {
+    "evolving_adaptive": 60150215413,
+    "fixed_quadratic": 60156241090,
+    "fixed_scalar": 60065854980
+  },
+  "mean_evolve_ops": {
+    "evolving_adaptive": 768833051,
+    "fixed_quadratic": 323949060,
+    "fixed_scalar": 240014610
+  },
+  "mean_degree_histogram": {
+    "evolving_adaptive": [
+      116,
+      1430,
+      15009,
+      245
+    ],
+    "fixed_quadratic": [
+      0,
+      0,
+      16800,
+      0
+    ],
+    "fixed_scalar": [
+      0,
+      16800,
+      0,
+      0
+    ]
+  },
+  "seeds": [
+    {
+      "seed": 5000,
+      "evolving_adaptive": {
+        "label": "evolving_adaptive",
+        "edge_kind": "adaptive",
+        "evolving": true,
+        "train_bpc": 2.1626816780559963,
+        "val_bpc": 2.360150394208081,
+        "test_bpc": 2.270445237206161,
+        "test_perplexity": 4.824720061593385,
+        "test_accuracy": 0.5391347836959239,
+        "word_hit_rate": 0.8260869565217391,
+        "mean_gen_entropy": 1.2886583083532588,
+        "active_parameters": 43614,
+        "degree_histogram": [
+          116,
+          1430,
+          15009,
+          245
+        ],
+        "steps": 772,
+        "events": 2290,
+        "compute": {
+          "train_ops": 59381382362,
+          "recovery_ops": 0,
+          "evolve_ops": 768833051
+        },
+        "total_ops": 60150215413,
+        "checkpoint_file": "runs/checkpoint_tinystories_1m_evolving_adaptive_seed5000.json",
+        "checkpoint_sha256": "71cfc288e020368ad6d27632593b59b4c9885b5ea3b1fd7cd22fd168bebba86b",
+        "sample_text": "there was a goring agound the dom.\n\n\n\nOnce upon a time, to the was a littre both the bird to home.\nThe card boy was have"
+      },
+      "fixed_quadratic": {
+        "label": "fixed_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 2.30395019508101,
+        "val_bpc": 2.486715137584524,
+        "test_bpc": 2.3624577746030635,
+        "test_perplexity": 5.142456819190209,
+        "test_accuracy": 0.5218804701175294,
+        "word_hit_rate": 0.8,
+        "mean_gen_entropy": 1.5905922820651632,
+        "active_parameters": 45031,
+        "degree_histogram": [
+          0,
+          0,
+          16800,
+          0
+        ],
+        "steps": 421,
+        "events": 0,
+        "compute": {
+          "train_ops": 59832292030,
+          "recovery_ops": 0,
+          "evolve_ops": 323949060
+        },
+        "total_ops": 60156241090,
+        "sample_text": "there was a was a lied and she feef her was a saw the wald and her mame. But they was a little ginn and she all and fet "
+      },
+      "fixed_scalar": {
+        "label": "fixed_scalar",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "train_bpc": 2.5082878235120196,
+        "val_bpc": 2.6720512023426477,
+        "test_bpc": 2.564801118695112,
+        "test_perplexity": 5.916734335184531,
+        "test_accuracy": 0.4728682170542636,
+        "word_hit_rate": 0.6,
+        "mean_gen_entropy": 1.943749974390005,
+        "active_parameters": 28231,
+        "degree_histogram": [
+          0,
+          16800,
+          0,
+          0
+        ],
+        "steps": 927,
+        "events": 0,
+        "compute": {
+          "train_ops": 59825840370,
+          "recovery_ops": 0,
+          "evolve_ops": 240014610
+        },
+        "total_ops": 60065854980,
+        "sample_text": "to frarted the dot trere was a leer. They would a both ary sare to to to could. The bot happy somen to her tume with hor"
+      }
+    }
+  ]
+}

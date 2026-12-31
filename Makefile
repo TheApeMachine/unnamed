@@ -27,9 +27,14 @@ stage3:
 stage3b:
 	go run ./cmd/stage3b -seeds 5 -seed 4000
 
-## Train and evaluate PolyGRU on TinyStories (1M chars, matched FLOPs).
+## Train and evaluate PolyGRU on TinyStories (1M chars, progressive growth 32->48->64 vs fixed 64 at matched FLOPs).
 tinystories:
-	go run ./cmd/stage3b -corpus data/tinystories_1m.txt -emb 8 -hidden 48 -chunk 32 -budget 4000000000 -seeds 3 -seed 5000
+	go run ./cmd/stage3b -corpus data/tinystories_1m.txt -emb 8 -hidden 64 -init-hidden 32 -chunk 32 -budget 8000000000 -seeds 3 -seed 5000
+
+## Scaled TinyStories run (H=48->72->96, 60B FLOPs/model) + Stage 4 auditable evaluation.
+tinystories-large:
+	go run ./cmd/stage3b -corpus data/tinystories_1m.txt -emb 12 -hidden 96 -init-hidden 48 -chunk 48 -budget 60000000000 -seeds 1 -seed 5000
+	go run ./cmd/stage4 -ckpt runs/checkpoint_tinystories_1m_evolving_adaptive_seed5000.json -corpus data/tinystories_1m.txt
 
 benchmark:
 	go run ./cmd/experiment -benchmark \

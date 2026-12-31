@@ -241,6 +241,11 @@ func (m *MLP) Evolve(validation []Sample, bestValSoFar float64, cfg EvolveConfig
 	pruned := 0
 	demoted := 0
 
+	// Track edges pruned in this pass so Reallocate never self-lobotomizes by
+	// regrowing the exact same edges it just pruned.
+	justPruned := make(map[int64]bool)
+	edgeKey := func(li, idx int) int64 { return int64(li)<<32 | int64(idx) }
+
 	if cfg.AllowPrune && m.ActiveEdges() > len(m.Layers) {
 		edgeDelta, demoteDelta, gops, err := m.computeDeepGaussNewtonSaliency(validation)
 		m.Compute.EvolveOps += gops
@@ -292,6 +297,7 @@ func (m *MLP) Evolve(validation []Sample, bestValSoFar float64, cfg EvolveConfig
 				m.Restore(baseSnap)
 				m.applyPrunePrefix(candidates[:bestK])
 				for _, c := range candidates[:bestK] {
+					justPruned[edgeKey(c.layer, c.idx)] = true
 					events = append(events, Event{
 						Kind:   "prune",
 						Layer:  c.layer,
@@ -369,7 +375,7 @@ func (m *MLP) Evolve(validation []Sample, bestValSoFar float64, cfg EvolveConfig
 	if cfg.Reallocate && cfg.AllowRegrow && (pruned > 0 || demoted > 0) {
 		budget := pruned + demoted
 		if budget > 0 {
-			evs := m.reallocateFunctionPreserving(validation, current, budget)
+			evs := m.reallocateFunctionPreserving(validation, current, budget, justPruned)
 			events = append(events, evs...)
 		}
 		return events
@@ -572,7 +578,7 @@ func (m *MLP) expandFunctionPreserving(val []Sample, current float64) (Event, bo
 // reallocateFunctionPreserving ranks all eligible degree promotions (1->2, 2->3)
 // and inactive edges (0->initDeg) by validation gradient magnitude in one O(1)
 // pass and applies up to `budget` function-preserving expansions (zero-initialized).
-func (m *MLP) reallocateFunctionPreserving(val []Sample, current float64, budget int) []Event {
+func (m *MLP) reallocateFunctionPreserving(val []Sample, current float64, budget int, exclude map[int64]bool) []Event {
 	inactiveMag, promoteMag, gops, err := m.computeDeepExpansionGradients(val)
 	m.Compute.EvolveOps += gops
 	if err != nil {
@@ -589,6 +595,9 @@ func (m *MLP) reallocateFunctionPreserving(val []Sample, current float64, budget
 	for li, l := range m.Layers {
 		for idx, deg := range l.Degree {
 			if deg == 0 {
+				if exclude[int64(li)<<32|int64(idx)] {
+					continue
+				}
 				if inactiveMag[li][idx] > 0 {
 					cands = append(cands, expandCand{promote: false, layer: li, idx: idx, mag: inactiveMag[li][idx]})
 				}

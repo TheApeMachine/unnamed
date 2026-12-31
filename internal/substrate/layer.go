@@ -146,6 +146,39 @@ func (l *PolyLayer) ResetEdgeAdam(idx int) {
 	l.mC[idx], l.vC[idx], l.tC[idx] = 0, 0, 0
 }
 
+func (l *PolyLayer) ResetEdgeDegreeAdam(idx int, deg uint8) {
+	switch deg {
+	case 1:
+		l.mA[idx], l.vA[idx], l.tA[idx] = 0, 0, 0
+	case 2:
+		l.mB[idx], l.vB[idx], l.tB[idx] = 0, 0, 0
+	case 3:
+		l.mC[idx], l.vC[idx], l.tC[idx] = 0, 0, 0
+	}
+}
+
+func (l *PolyLayer) ResetBiasAdam(o int) {
+	l.mBias[o], l.vBias[o], l.tBias[o] = 0, 0, 0
+}
+
+// AddGrads adds externally accumulated gradients into this layer's buffers
+// (used for deterministic parallel mini-batch BPTT).
+func (l *PolyLayer) AddGrads(gA, gB, gC, gBias []float64) {
+	for i := range gA {
+		l.gA[i] += gA[i]
+		l.gB[i] += gB[i]
+		l.gC[i] += gC[i]
+	}
+	for o := range gBias {
+		l.gBias[o] += gBias[o]
+	}
+}
+
+// Grads returns read-only slices to the layer's gradient accumulators (for testing).
+func (l *PolyLayer) Grads() (gA, gB, gC, gBias []float64) {
+	return l.gA, l.gB, l.gC, l.gBias
+}
+
 // SetIO restores cached input/output activations for BPTT backward passes.
 func (l *PolyLayer) SetIO(in, out []float64) {
 	copy(l.inBuf, in)

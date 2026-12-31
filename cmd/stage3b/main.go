@@ -21,6 +21,7 @@ type Stage3BConfig struct {
 	VocabSize        int       `json:"vocab_size"`
 	EmbedDim         int       `json:"embed_dim"`
 	HiddenDim        int       `json:"hidden_dim"`
+	InitHidden       int       `json:"init_hidden"`
 	ChunkLen         int       `json:"chunk_len"`
 	BudgetOps        int64     `json:"budget_ops"`
 	EvolveFracs      []float64 `json:"evolve_fracs"`
@@ -146,7 +147,11 @@ func runCell(
 	trainIDs, valEvolve, valFull, testIDs []int,
 	seed int64,
 ) CellResult {
-	g, err := seq.NewPolyGRU(vocab.Size(), cfg.EmbedDim, cfg.HiddenDim, kind, seed)
+	initH := cfg.HiddenDim
+	if evolving && cfg.InitHidden > 0 && cfg.InitHidden < cfg.HiddenDim {
+		initH = cfg.InitHidden
+	}
+	g, err := seq.NewPolyGRUWithInit(vocab.Size(), cfg.EmbedDim, cfg.HiddenDim, initH, kind, seed)
 	if err != nil {
 		panic(err)
 	}
@@ -223,7 +228,8 @@ func main() {
 	seeds := flag.Int("seeds", 5, "number of independent seeds")
 	seed := flag.Int64("seed", 4000, "starting seed")
 	embDim := flag.Int("emb", 6, "character embedding dimension")
-	hidden := flag.Int("hidden", 24, "recurrent hidden state dimension")
+	hidden := flag.Int("hidden", 24, "maximum recurrent hidden state dimension")
+	initHidden := flag.Int("init-hidden", 0, "initial active hidden units for evolving_adaptive (0 = hidden)")
 	chunkLen := flag.Int("chunk", 24, "BPTT chunk length")
 	budget := flag.Int64("budget", 1200000000, "exact FLOP budget shared by every model")
 	lr := flag.Float64("lr", 0.015, "initial learning rate")
@@ -274,11 +280,16 @@ func main() {
 
 	trainWords := extractWordSet(vocab.Decode(trainIDs))
 
+	initH := *initHidden
+	if initH <= 0 || initH > *hidden {
+		initH = *hidden
+	}
 	cfg := Stage3BConfig{
 		Corpus:           corpusName,
 		VocabSize:        vocab.Size(),
 		EmbedDim:         *embDim,
 		HiddenDim:        *hidden,
+		InitHidden:       initH,
 		ChunkLen:         *chunkLen,
 		BudgetOps:        *budget,
 		EvolveFracs:      []float64{0.35, 0.65},
