@@ -83,7 +83,7 @@ func (n *Network) computeGradients(data []Sample) (int64, error) {
 	fwdEdgeOps := n.edgeForwardOps()
 	bwdEdgeOps := int64(2) // delta*v, add
 	if quad {
-		bwdEdgeOps = 5 // v*v, delta*v, delta*v2, 2 adds
+		bwdEdgeOps = 7 // 1.5*v*v-0.5, delta*v, delta*p2, 2 adds
 	}
 	invN := 2.0 / float64(len(data))
 	var ops int64
@@ -106,7 +106,7 @@ func (n *Network) computeGradients(data []Sample) (int64, error) {
 				e := n.Edges[idx]
 				v := values[e.From]
 				if quad {
-					sum += e.A*v + e.B*v*v
+					sum += e.A*v + e.B*(1.5*v*v-0.5)
 				} else {
 					sum += e.A * v
 				}
@@ -122,7 +122,7 @@ func (n *Network) computeGradients(data []Sample) (int64, error) {
 			e := n.Edges[idx]
 			v := values[e.From]
 			if quad {
-				pred += e.A*v + e.B*v*v
+				pred += e.A*v + e.B*(1.5*v*v-0.5)
 			} else {
 				pred += e.A * v
 			}
@@ -139,7 +139,7 @@ func (n *Network) computeGradients(data []Sample) (int64, error) {
 			v := values[e.From]
 			n.gradE[idx].a += deltaOut * v
 			if quad {
-				n.gradE[idx].b += deltaOut * v * v
+				n.gradE[idx].b += deltaOut * (1.5*v*v - 0.5)
 			}
 			ops += bwdEdgeOps
 		}
@@ -157,7 +157,7 @@ func (n *Network) computeGradients(data []Sample) (int64, error) {
 				e := n.Edges[idx]
 				if e.To == out {
 					if quad {
-						sumOut += e.A + 2*e.B*v
+						sumOut += e.A + 3*e.B*v
 						ops += 3
 					} else {
 						sumOut += e.A
@@ -174,7 +174,7 @@ func (n *Network) computeGradients(data []Sample) (int64, error) {
 				vf := values[e.From]
 				n.gradE[idx].a += delta * vf
 				if quad {
-					n.gradE[idx].b += delta * vf * vf
+					n.gradE[idx].b += delta * (1.5*vf*vf - 0.5)
 				}
 				ops += bwdEdgeOps
 			}
@@ -293,7 +293,7 @@ func (n *Network) TrainBudgetEarlyStop(train, val []Sample, maxTotalOps int64, v
 		valInterval = 50
 	}
 	baseLR := cfg.LearningRate
-	minLR := baseLR * 0.1
+	minLR := baseLR * 0.25
 	bestVal, vops := n.lossWithOps(val, -1)
 	n.Compute.EvolveOps += vops
 	bestSnap := n.Snapshot()
@@ -339,13 +339,15 @@ func (n *Network) TrainBudgetEarlyStop(train, val []Sample, maxTotalOps int64, v
 	return steps, nil
 }
 
-// computeInactiveInputGradMagnitudes computes |dL/dA| on data for every inactive
-// input->hidden edge whose destination hidden unit has an active outgoing edge.
+// computeInactiveInputGradMagnitudes computes hypot(dL/dA, dL/dB) on data for
+// every inactive input->hidden edge whose destination hidden unit has an active
+// outgoing edge.
 func (n *Network) computeInactiveInputGradMagnitudes(data []Sample) ([]float64, int64, error) {
 	if len(data) == 0 {
 		return nil, 0, fmt.Errorf("empty dataset")
 	}
-	mags := make([]float64, len(n.Edges))
+	gA := make([]float64, len(n.Edges))
+	gB := make([]float64, len(n.Edges))
 	values := n.values
 	out := n.outputNode()
 	quad := n.EdgeKind == EdgeQuadratic
@@ -379,7 +381,7 @@ func (n *Network) computeInactiveInputGradMagnitudes(data []Sample) ([]float64, 
 				e := n.Edges[idx]
 				v := values[e.From]
 				if quad {
-					sum += e.A*v + e.B*v*v
+					sum += e.A*v + e.B*(1.5*v*v-0.5)
 				} else {
 					sum += e.A * v
 				}
@@ -394,7 +396,7 @@ func (n *Network) computeInactiveInputGradMagnitudes(data []Sample) ([]float64, 
 			e := n.Edges[idx]
 			v := values[e.From]
 			if quad {
-				pred += e.A*v + e.B*v*v
+				pred += e.A*v + e.B*(1.5*v*v-0.5)
 			} else {
 				pred += e.A * v
 			}
@@ -415,7 +417,7 @@ func (n *Network) computeInactiveInputGradMagnitudes(data []Sample) ([]float64, 
 				e := n.Edges[idx]
 				if e.To == out {
 					if quad {
-						sumOut += e.A + 2*e.B*v
+						sumOut += e.A + 3*e.B*v
 						ops += 3
 					} else {
 						sumOut += e.A
@@ -427,14 +429,21 @@ func (n *Network) computeInactiveInputGradMagnitudes(data []Sample) ([]float64, 
 			ops += 4
 			for _, idx := range inactiveByHidden[h] {
 				e := n.Edges[idx]
-				mags[idx] += delta * values[e.From]
-				ops += 2
+				vf := values[e.From]
+				gA[idx] += delta * vf
+				if quad {
+					gB[idx] += delta * (1.5*vf*vf - 0.5)
+					ops += 7
+				} else {
+					ops += 2
+				}
 			}
 		}
 	}
 
+	mags := make([]float64, len(n.Edges))
 	for i := range mags {
-		mags[i] = math.Abs(mags[i])
+		mags[i] = math.Hypot(gA[i], gB[i])
 	}
 	return mags, ops, nil
 }

@@ -70,6 +70,7 @@ type SeedBenchmark struct {
 	FixedScalar        CellResult `json:"fixed_scalar"`
 	EvolvingScalar     CellResult `json:"evolving_scalar"`
 	FixedScalarMatched CellResult `json:"fixed_scalar_matched"`
+	FixedScalarInit    CellResult `json:"fixed_scalar_init"`
 }
 
 type BenchmarkSummary struct {
@@ -79,6 +80,7 @@ type BenchmarkSummary struct {
 	WinsVsFixedQuadraticInit int                  `json:"wins_vs_fixed_quadratic_init"`
 	WinsVsFixedScalar        int                  `json:"wins_vs_fixed_scalar"`
 	EvolvingScalarVsMatched  int                  `json:"evolving_scalar_wins_vs_fixed_scalar_matched"`
+	EvolvingScalarVsInit     int                  `json:"evolving_scalar_wins_vs_fixed_scalar_init"`
 	MeanTestLoss             map[string]float64   `json:"mean_test_loss"`
 	MeanTotalOps             map[string]float64   `json:"mean_total_ops"`
 	MeanActiveParameters     map[string]float64   `json:"mean_active_parameters"`
@@ -91,7 +93,7 @@ func cosineLR(baseLR float64, gen, totalGens int) float64 {
 	if totalGens <= 1 {
 		return baseLR
 	}
-	minLR := baseLR * 0.1
+	minLR := baseLR * 0.25
 	progress := float64(gen) / float64(totalGens-1)
 	return minLR + 0.5*(baseLR-minLR)*(1.0+math.Cos(math.Pi*progress))
 }
@@ -165,6 +167,8 @@ func runSingle(cfg RunConfig) {
 	enc := json.NewEncoder(history)
 
 	bestVal := math.Inf(1)
+	prevTrain := math.Inf(1)
+	prevVal := math.Inf(1)
 	bestSnap := net.Snapshot()
 
 	for generation := 0; generation < cfg.Generations; generation++ {
@@ -185,6 +189,8 @@ func runSingle(cfg RunConfig) {
 				PlateauThreshold: cfg.PlateauThreshold,
 				MaxPruneFraction: cfg.MaxPruneFraction,
 				TrainLoss:        trBefore,
+				PrevTrainLoss:    prevTrain,
+				PrevValLoss:      prevVal,
 				AllowPrune:       true,
 				AllowRegrow:      true,
 			}
@@ -203,6 +209,8 @@ func runSingle(cfg RunConfig) {
 		}
 		trAfter := net.Loss(train, -1)
 		vaAfter := net.Loss(validation, -1)
+		prevTrain = trAfter
+		prevVal = vaAfter
 		if evolve.IsFinite(vaAfter) && vaAfter < bestVal {
 			bestVal = vaAfter
 			bestSnap = net.Snapshot()
@@ -260,6 +268,8 @@ func runEvolvingCell(label string, kind evolve.EdgeKind, cfg RunConfig, train, v
 	net := evolve.NewNetwork(inputDim, cfg.HiddenCount, kind, cfg.InitActiveHidden, seed)
 	totalSteps := 0
 	bestVal := math.Inf(1)
+	prevTrain := math.Inf(1)
+	prevVal := math.Inf(1)
 	bestSnap := net.Snapshot()
 
 	for gen := 0; gen < cfg.Generations; gen++ {
@@ -279,6 +289,8 @@ func runEvolvingCell(label string, kind evolve.EdgeKind, cfg RunConfig, train, v
 				PlateauThreshold: cfg.PlateauThreshold,
 				MaxPruneFraction: cfg.MaxPruneFraction,
 				TrainLoss:        net.Loss(train, -1),
+				PrevTrainLoss:    prevTrain,
+				PrevValLoss:      prevVal,
 				AllowPrune:       true,
 				AllowRegrow:      true,
 			}
@@ -294,7 +306,10 @@ func runEvolvingCell(label string, kind evolve.EdgeKind, cfg RunConfig, train, v
 			}
 			totalSteps += recSteps
 		}
+		tr := net.Loss(train, -1)
 		va := net.Loss(val, -1)
+		prevTrain = tr
+		prevVal = va
 		if evolve.IsFinite(va) && va < bestVal {
 			bestVal = va
 			bestSnap = net.Snapshot()
@@ -375,6 +390,7 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 		fs := runFixedCell("fixed_scalar", evolve.EdgeScalar, cfg.HiddenCount, cfg, train, val, test, inputDim, s, eq.TotalOps)
 		es := runEvolvingCell("evolving_scalar", evolve.EdgeScalar, cfg, train, val, test, inputDim, s)
 		fsMatched := runFixedCell("fixed_scalar_matched", evolve.EdgeScalar, cfg.HiddenCount, cfg, train, val, test, inputDim, s, es.TotalOps)
+		fsInit := runFixedCell("fixed_scalar_init", evolve.EdgeScalar, cfg.InitActiveHidden, cfg, train, val, test, inputDim, s, es.TotalOps)
 
 		if eq.TestLoss < fq.TestLoss && eq.TotalOps <= fq.TotalOps {
 			summary.WinsVsFixedQuadratic++
@@ -388,8 +404,11 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 		if es.TestLoss < fsMatched.TestLoss && es.TotalOps <= fsMatched.TotalOps {
 			summary.EvolvingScalarVsMatched++
 		}
+		if es.TestLoss < fsInit.TestLoss && es.TotalOps <= fsInit.TotalOps {
+			summary.EvolvingScalarVsInit++
+		}
 
-		for _, c := range []CellResult{eq, fq, fqInit, fs, es, fsMatched} {
+		for _, c := range []CellResult{eq, fq, fqInit, fs, es, fsMatched, fsInit} {
 			summary.MeanTestLoss[c.Label] += c.TestLoss / float64(numSeeds)
 			summary.MeanTotalOps[c.Label] += float64(c.TotalOps) / float64(numSeeds)
 			summary.MeanActiveParameters[c.Label] += float64(c.ActiveParameters) / float64(numSeeds)
@@ -409,6 +428,7 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 			FixedScalar:        fs,
 			EvolvingScalar:     es,
 			FixedScalarMatched: fsMatched,
+			FixedScalarInit:    fsInit,
 		})
 
 		fmt.Printf("%-5d | %.6f    | %.6f    | %.6f    | %.6f    | %.6f    | %.6f\n",
@@ -428,6 +448,7 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 		"fixed_scalar",
 		"evolving_scalar",
 		"fixed_scalar_matched",
+		"fixed_scalar_init",
 	}
 	for _, label := range order {
 		fmt.Printf("  %-22s test=%.6f  params=%5.1f  ops=%9.0f  feat=%s\n",
@@ -437,7 +458,8 @@ func runBenchmark(cfg RunConfig, numSeeds int) {
 	fmt.Printf("Wins (evolving_quadratic vs fixed_quadratic[H=%d] early-stopped):      %d/%d\n", cfg.HiddenCount, summary.WinsVsFixedQuadratic, numSeeds)
 	fmt.Printf("Wins (evolving_quadratic vs fixed_quadratic_init[H=%d] early-stopped): %d/%d\n", cfg.InitActiveHidden, summary.WinsVsFixedQuadraticInit, numSeeds)
 	fmt.Printf("Wins (evolving_quadratic vs fixed_scalar[H=%d] early-stopped):         %d/%d\n", cfg.HiddenCount, summary.WinsVsFixedScalar, numSeeds)
-	fmt.Printf("Wins (evolving_scalar vs fixed_scalar_matched at es.TotalOps):         %d/%d\n", summary.EvolvingScalarVsMatched, numSeeds)
+	fmt.Printf("Wins (evolving_scalar vs fixed_scalar_matched[H=%d] at es.TotalOps):   %d/%d\n", cfg.HiddenCount, summary.EvolvingScalarVsMatched, numSeeds)
+	fmt.Printf("Wins (evolving_scalar vs fixed_scalar_init[H=%d] at es.TotalOps):      %d/%d\n", cfg.InitActiveHidden, summary.EvolvingScalarVsInit, numSeeds)
 	fmt.Printf("Naming criterion met (>=8/10 vs all hardened controls):                %v\n", summary.NamingCriterionMet)
 
 	outPath := filepath.Join("runs", fmt.Sprintf("benchmark_%s.json", cfg.Task))

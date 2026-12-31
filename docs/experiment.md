@@ -25,7 +25,7 @@ Until then, the repository remains `unnamed`.
 
 ## Current substrate
 
-Each edge is a quadratic function `a*x + b*x²` (with a scalar control `a*x`) and each hidden/output node has its own scalar bias. Hidden nodes sum incoming edge outputs plus node bias and apply `tanh`.
+Each edge uses an orthogonal 2nd-order Legendre basis `a*x + b*(1.5*x² - 0.5)` (with a scalar control `a*x`) and each hidden/output node has its own scalar bias. Because `E[1.5*x² - 0.5] = 0` on `[-1, 1]`, the quadratic term is orthogonal to both the linear term and the node bias, preventing monomial bias leakage during ablation. Hidden nodes sum incoming edge outputs plus node bias and apply `tanh`.
 
 The quadratic edge is a deliberately simple experimental primitive. It is not an LLM and not a miniature transformer. The experiment tests the more modest claim that replacing scalar weights with learnable functions can be useful when paired with structural evolution.
 

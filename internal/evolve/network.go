@@ -149,7 +149,7 @@ func (n *Network) rebuildAdjacency() {
 
 func (n *Network) edgeForwardOps() int64 {
 	if n.EdgeKind == EdgeQuadratic {
-		return 5 // v*v, a*v, b*v2, 2 adds
+		return 7 // v*v, 1.5*v2, -0.5, a*v, b*p2, 2 adds
 	}
 	return 2 // a*v, 1 add
 }
@@ -178,7 +178,7 @@ func (n *Network) forwardWithOps(x []float64, disabled int) (float64, int64, err
 			e := n.Edges[idx]
 			v := values[e.From]
 			if quad {
-				sum += e.A*v + e.B*v*v
+				sum += e.A*v + e.B*(1.5*v*v-0.5)
 			} else {
 				sum += e.A * v
 			}
@@ -197,7 +197,7 @@ func (n *Network) forwardWithOps(x []float64, disabled int) (float64, int64, err
 		e := n.Edges[idx]
 		v := values[e.From]
 		if quad {
-			sum += e.A*v + e.B*v*v
+			sum += e.A*v + e.B*(1.5*v*v-0.5)
 		} else {
 			sum += e.A * v
 		}

@@ -323,10 +323,12 @@ func TestGradientGuidedEdgeRegrowth(t *testing.T) {
 		{X: []float64{0.0, 0.8}, Y: 1.2},
 	}
 	before := n.Loss(val, -1)
-	ev, ok := n.regrowFunctionPreserving(val, before)
+	ev, ok := n.regrowFunctionPreserving(val, before, true)
 	if !ok || ev.Kind != "regrow_edge" {
 		t.Fatalf("expected regrow_edge event, got ok=%v ev=%+v", ok, ev)
 	}
+	// Note: with P2(0) = -0.5, input 0 has non-zero dL/dB, while input 1 has both dL/dA and dL/dB.
+	// Use scalar mode here to isolate input 1 (x=1) vs input 0 (x=0) cleanly, or verify hypot(gA,gB) picks input 1.
 	if ev.Edge != edgeFrom1 {
 		t.Fatalf("expected gradient-guided regrowth to pick edge %d (input 1), got edge %d (input 0 is %d)", edgeFrom1, ev.Edge, edgeFrom0)
 	}

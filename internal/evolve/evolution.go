@@ -26,11 +26,13 @@ type EvolveConfig struct {
 	// MaxPruneFraction caps edges pruned per generation as a fraction of active
 	// edges when MaxPrunePerGen == 0 (e.g. 0.25 = at most 25% per generation).
 	MaxPruneFraction float64
-	// TrainLoss, when > 0, prevents regrowth when the network is already
-	// overfitting (train loss significantly below validation loss).
-	TrainLoss   float64
-	AllowPrune  bool
-	AllowRegrow bool
+	// Optional trajectory losses for overfitting guard: regrowth is suppressed
+	// only when validation is actively rising while training loss is falling.
+	TrainLoss     float64
+	PrevTrainLoss float64
+	PrevValLoss   float64
+	AllowPrune    bool
+	AllowRegrow   bool
 }
 
 func DefaultEvolveConfig() EvolveConfig {
@@ -178,13 +180,16 @@ func (n *Network) Evolve(validation []Sample, bestValSoFar float64, cfg EvolveCo
 		}
 	}
 
-	// Cross-generation plateau detection: only regrow if no excess capacity was
-	// just pruned, validation failed to improve enough over bestValSoFar, and
-	// the model is not already overfitting (train << val).
-	overfitting := cfg.TrainLoss > 0 && cfg.TrainLoss < baseline*0.85
-	if cfg.AllowRegrow && pruned == 0 && !overfitting && IsFinite(bestValSoFar) && bestValSoFar > 0 {
+	// Cross-generation plateau detection: allow full-unit regrowth when
+	// validation plateaus relative to bestValSoFar and is not actively
+	// diverging from training loss (trajectory overfitting guard). Single-edge
+	// regrowth still requires pruned == 0 to avoid immediate prune/regrow churn.
+	overfitting := cfg.TrainLoss > 0 && cfg.PrevTrainLoss > 0 && cfg.PrevValLoss > 0 &&
+		baseline > cfg.PrevValLoss*1.02 && cfg.TrainLoss < cfg.PrevTrainLoss*0.98
+	if cfg.AllowRegrow && !overfitting && IsFinite(bestValSoFar) && bestValSoFar > 0 {
 		if baseline >= bestValSoFar*(1.0-cfg.PlateauThreshold) {
-			if ev, ok := n.regrowFunctionPreserving(validation, current); ok {
+			allowEdgeRegrow := pruned == 0
+			if ev, ok := n.regrowFunctionPreserving(validation, current, allowEdgeRegrow); ok {
 				events = append(events, ev)
 			}
 		}
@@ -210,7 +215,7 @@ func (n *Network) foldConstantHiddenUnit(hiddenNode int, current float64) (Event
 		e := n.Edges[idx]
 		if e.To == out {
 			if quad {
-				n.Biases[out] += e.A*c + e.B*c*c
+				n.Biases[out] += e.A*c + e.B*(1.5*c*c-0.5)
 			} else {
 				n.Biases[out] += e.A * c
 			}
@@ -239,7 +244,7 @@ func (n *Network) foldConstantHiddenUnit(hiddenNode int, current float64) (Event
 // incoming weights + zero outgoing weights) or the highest-gradient-magnitude
 // inactive input->hidden edge (zero weights) so the network function is
 // unchanged until gradient descent shapes the new capacity.
-func (n *Network) regrowFunctionPreserving(validation []Sample, current float64) (Event, bool) {
+func (n *Network) regrowFunctionPreserving(validation []Sample, current float64, allowEdgeRegrow bool) (Event, bool) {
 	out := n.outputNode()
 	inScale := 1.0 / math.Sqrt(float64(n.InputCount))
 	quad := n.EdgeKind == EdgeQuadratic
@@ -294,7 +299,10 @@ func (n *Network) regrowFunctionPreserving(validation []Sample, current float64)
 	}
 
 	// Priority 2: all hidden units are active; RigL-style gradient-magnitude regrowth
-	// selects the inactive input->hidden edge with largest |dL/dA| on validation.
+	// selects the inactive input->hidden edge with largest hypot(dL/dA, dL/dB).
+	if !allowEdgeRegrow {
+		return Event{}, false
+	}
 	mags, gops, err := n.computeInactiveInputGradMagnitudes(validation)
 	n.Compute.EvolveOps += gops
 	if err != nil {

@@ -6,9 +6,9 @@ The repository deliberately has no project name. The experiment may choose one o
 
 ## First experiment
 
-A small feed-forward network whose edges are learnable nonlinear functions rather than scalar weights. Each edge uses a compact quadratic function (with per-node biases, plus a scalar-edge control `a*x`):
+A small feed-forward network whose edges are learnable nonlinear functions rather than scalar weights. Each edge uses an orthogonal 2nd-order Legendre basis (with per-node biases, plus a scalar-edge control `a*x`):
 
-`f(x) = a*x + b*x*x`
+`f(x) = a*x + b*(1.5*x*x - 0.5)`
 
 This is intentionally a tractable first substrate, not a claim that the final architecture should use quadratic cells.
 
