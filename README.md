@@ -6,31 +6,35 @@ The repository deliberately has no project name. The experiment may choose one o
 
 ## First experiment
 
-A small feed-forward network whose edges are learnable nonlinear functions rather than scalar weights. Each edge currently uses a compact quadratic function:
+A small feed-forward network whose edges are learnable nonlinear functions rather than scalar weights. Each edge uses a compact quadratic function (with per-node biases, plus a scalar-edge control `a*x`):
 
-`f(x) = a*x + b*x*x + c`
+`f(x) = a*x + b*x*x`
 
 This is intentionally a tractable first substrate, not a claim that the final architecture should use quadratic cells.
 
 The evolutionary loop can:
-- train edge functions with gradient descent;
-- estimate edge utility by ablation;
-- prune low-utility edges;
-- regrow edges when validation loss indicates insufficient capacity;
-- record every generation as JSONL.
+- train edge functions and node biases with Adam or SGD while counting exact FLOPs;
+- estimate edge utility by ranked validation ablation under a cumulative relative tolerance;
+- prune low-utility edges (and clean up orphaned incoming edges);
+- regrow full units or edges in a function-preserving way when validation loss plateaus across generations;
+- record every generation as JSONL and run a 2×2 matched-compute control matrix (`scalar` vs `quadratic` × `fixed` vs `evolving`).
 
-The first benchmark is a deterministic nonlinear regression task with train/validation/test splits. The test set is never used for training or evolutionary decisions.
+Benchmark tasks (`-task`): `1d_smooth`, `1d_noisy`, and `multidim_sparse` (6D inputs with 3 nonlinearly interacting features and 3 distractors). The test set is never used for training or evolutionary decisions.
 
 ## Run
 
 ```sh
-go test ./...
-go run ./cmd/experiment -steps 3000 -seed 7
+make test
+make run
+# Override defaults, e.g.:
+make run TASK=1d_noisy SEEDS=10 INIT_HIDDEN=10
+make single TASK=1d_smooth STEPS=400 SEED=7
 ```
 
 Outputs are written to `runs/`:
-- `history.jsonl`: metrics and structural events for every generation;
-- `final.json`: final architecture and held-out test result.
+- `history.jsonl`: pre/post-evolution and recovery metrics, active topology, FLOPs, and structural events for every generation;
+- `final.json`: full reproducible configuration, compute breakdown, final architecture, and held-out test result;
+- `benchmark_<task>.json`: 2×2 matched-compute multi-seed benchmark artifact and naming-criterion verdict.
 
 No external dependencies are required.
 
