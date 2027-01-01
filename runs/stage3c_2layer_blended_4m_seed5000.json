@@ -1,0 +1,104 @@
+[
+  {
+    "label": "evolving_2layer_adaptive",
+    "final_hidden": 128,
+    "test_bpc": 2.0999309953765075,
+    "test_perplexity": 4.286888801805833,
+    "test_accuracy": 0.5641410352588146,
+    "word_hit_rate": 0.8918918918918919,
+    "mean_gen_entropy": 1.240834439579866,
+    "active_parameters": 173156,
+    "degree_histogram": [
+      95,
+      3281,
+      57790,
+      402
+    ],
+    "steps": 3638,
+    "events": 4542,
+    "total_ops": 2000482343487,
+    "checkpoint_file": "runs/checkpoint_2layer_blended_4m_evolving_2layer_adaptive_seed5000.json",
+    "checkpoint_sha256": "ab15f054c8468584a69f4ec0040e3133684e7f20a7edc16973663bc1b1d1c26b",
+    "sample_text": "there wanted to play and said, \"Yes, and you to sees and dog and pance and day little back. She smiled and purd a little girl named Sper the cind and put the gas and said the big f",
+    "compute": {
+      "train_ops": 1986210878454,
+      "recovery_ops": 0,
+      "evolve_ops": 14271465033
+    }
+  },
+  {
+    "label": "fixed_2layer_quad",
+    "final_hidden": 128,
+    "test_bpc": 2.3457948011884935,
+    "test_perplexity": 5.083403678159299,
+    "test_accuracy": 0.5266316579144786,
+    "word_hit_rate": 0.918918918918919,
+    "mean_gen_entropy": 1.3410222280848858,
+    "active_parameters": 176225,
+    "degree_histogram": [
+      0,
+      0,
+      61568,
+      0
+    ],
+    "steps": 2723,
+    "events": 0,
+    "total_ops": 2000468375408,
+    "sample_text": "there wanted the bird said, \"Yes, Max the cound his, you to help you, the bean in the dog list. She liked here to the bean asked, \"Yan. She saud to make a big, say.\" Som wanted to ",
+    "compute": {
+      "train_ops": 1992467449118,
+      "recovery_ops": 0,
+      "evolve_ops": 8000926290
+    }
+  },
+  {
+    "label": "fixed_2layer_quad_init",
+    "final_hidden": 64,
+    "test_bpc": 1.9342894564715936,
+    "test_perplexity": 3.821898478793153,
+    "test_accuracy": 0.5988997249312328,
+    "word_hit_rate": 0.918918918918919,
+    "mean_gen_entropy": 1.0984510973907857,
+    "active_parameters": 51937,
+    "degree_histogram": [
+      0,
+      0,
+      18496,
+      0
+    ],
+    "steps": 9276,
+    "events": 0,
+    "total_ops": 2000200230724,
+    "sample_text": "there was a little girl named Sue. He atait to help\nto the ballow boint of a big part of the bird. She liked to which we have a big why any play and a big ball. The bird lived a li",
+    "compute": {
+      "train_ops": 1992529873400,
+      "recovery_ops": 0,
+      "evolve_ops": 7670357324
+    }
+  },
+  {
+    "label": "fixed_2layer_scalar",
+    "final_hidden": 128,
+    "test_bpc": 2.017064912814079,
+    "test_perplexity": 4.047594918039022,
+    "test_accuracy": 0.5873968492123031,
+    "word_hit_rate": 0.9736842105263158,
+    "mean_gen_entropy": 0.9625442019699002,
+    "active_parameters": 114657,
+    "degree_histogram": [
+      0,
+      61568,
+      0,
+      0
+    ],
+    "steps": 5650,
+    "events": 0,
+    "total_ops": 2000357881080,
+    "sample_text": "there was a little boy named Tim wanted to remert. Lila and Tim want to say. They were to have you want to play and said. The boy named Tim walked to help the long to the ball and ",
+    "compute": {
+      "train_ops": 1993479790420,
+      "recovery_ops": 0,
+      "evolve_ops": 6878090660
+    }
+  }
+]

@@ -24,11 +24,12 @@ Benchmark tasks (`-task`): `1d_smooth`, `1d_noisy`, and `multidim_sparse` (6D in
 ## Run
 
 ```sh
-make test
-make run
-# Override defaults, e.g.:
-make run TASK=1d_noisy SEEDS=10 INIT_HIDDEN=10
-make single TASK=1d_smooth STEPS=400 SEED=7
+make run                # Interactive evaluation REPL for the latest trained checkpoint (rolling context window)
+make test               # Run all unit & finite-difference gradient tests
+make benchmark          # Stage 1 2x2 matched-compute tabular benchmark
+make stage2             # Stage 2 3-layer multi-class classification benchmark
+make tinystories-2layer # Train latest 2-layer StackedPolyGRU + run Stage 4 auditable eval
+make paper              # Regenerate plots from runs/*.json and compile paper/main.pdf
 ```
 
 Outputs are written to `runs/`:

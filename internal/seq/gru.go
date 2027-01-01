@@ -36,11 +36,12 @@ type PolyGRU struct {
 	gBz, mBz, vBz          []float64
 	tBz                    []int
 
-	// Reusable per-step scratch buffers.
-	uBuf  []float64
-	hBuf  []float64
-	probs []float64
-	rng   *substrate.RNG
+	// Reusable per-step scratch buffers & parallel BPTT worker pool.
+	uBuf    []float64
+	hBuf    []float64
+	probs   []float64
+	workers []*chunkWorker
+	rng     *substrate.RNG
 }
 
 func NewPolyGRU(vocabSize, embedDim, hiddenDim int, kind substrate.EdgeKind, seed int64) (*PolyGRU, error) {
@@ -321,9 +322,9 @@ func (g *PolyGRU) Evaluate(ids []int) (ce, bpc, acc float64, ops int64) {
 	return ce, bpc, acc, ops
 }
 
-// chunkGrads holds thread-local BPTT gradient accumulators for one chunk so
-// mini-batch chunks can run concurrently and sum in deterministic index order.
-type chunkGrads struct {
+// chunkWorker holds reusable thread-local BPTT gradient and activation buffers
+// so parallel mini-batch BPTT performs zero heap allocations in the hot loop.
+type chunkWorker struct {
 	loss    float64
 	ops     int64
 	err     error
@@ -339,26 +340,89 @@ type chunkGrads struct {
 	outGB   []float64
 	outGC   []float64
 	outGBi  []float64
+
+	// Reusable per-chunk flat activation/gradient scratch buffers.
+	uFlat      []float64
+	zFlat      []float64
+	candFlat   []float64
+	hFlat      []float64
+	logitsFlat []float64
+	probs      []float64
+	dhNext     []float64
+	dhOut      []float64
+	dCand      []float64
+	duTotal    []float64
+	dhPrev     []float64
 }
 
-func (g *PolyGRU) computeChunkLocal(chunk []int, batchScale float64) chunkGrads {
-	cg := chunkGrads{
-		gEmbed:  make([]float64, len(g.Embed)),
-		touched: make([]bool, g.VocabSize),
-		gWz:     make([]float64, len(g.Wz)),
-		gBz:     make([]float64, len(g.Bz)),
-		candGA:  make([]float64, len(g.Cand.A)),
-		candGB:  make([]float64, len(g.Cand.B)),
-		candGC:  make([]float64, len(g.Cand.C)),
-		candGBi: make([]float64, len(g.Cand.Bias)),
-		outGA:   make([]float64, len(g.Out.A)),
-		outGB:   make([]float64, len(g.Out.B)),
-		outGC:   make([]float64, len(g.Out.C)),
-		outGBi:  make([]float64, len(g.Out.Bias)),
+func (g *PolyGRU) ensureWorkers(n, T int) {
+	inDim := g.EmbedDim + g.HiddenDim
+	H := g.HiddenDim
+	V := g.VocabSize
+	if len(g.workers) < n {
+		for len(g.workers) < n {
+			g.workers = append(g.workers, &chunkWorker{
+				gEmbed:  make([]float64, len(g.Embed)),
+				touched: make([]bool, V),
+				gWz:     make([]float64, len(g.Wz)),
+				gBz:     make([]float64, len(g.Bz)),
+				candGA:  make([]float64, len(g.Cand.A)),
+				candGB:  make([]float64, len(g.Cand.B)),
+				candGC:  make([]float64, len(g.Cand.C)),
+				candGBi: make([]float64, len(g.Cand.Bias)),
+				outGA:   make([]float64, len(g.Out.A)),
+				outGB:   make([]float64, len(g.Out.B)),
+				outGC:   make([]float64, len(g.Out.C)),
+				outGBi:  make([]float64, len(g.Out.Bias)),
+				probs:   make([]float64, V),
+				dhNext:  make([]float64, H),
+				dhOut:   make([]float64, H),
+				dCand:   make([]float64, H),
+				duTotal: make([]float64, inDim),
+				dhPrev:  make([]float64, H),
+			})
+		}
 	}
+	for i := 0; i < n; i++ {
+		w := g.workers[i]
+		if cap(w.uFlat) < T*inDim {
+			w.uFlat = make([]float64, T*inDim)
+		}
+		if cap(w.zFlat) < T*H {
+			w.zFlat = make([]float64, T*H)
+		}
+		if cap(w.candFlat) < T*H {
+			w.candFlat = make([]float64, T*H)
+		}
+		if cap(w.hFlat) < (T+1)*H {
+			w.hFlat = make([]float64, (T+1)*H)
+		}
+		if cap(w.logitsFlat) < T*V {
+			w.logitsFlat = make([]float64, T*V)
+		}
+	}
+}
+
+func (g *PolyGRU) computeChunkInto(cg *chunkWorker, chunk []int, batchScale float64) {
+	cg.loss = 0
+	cg.ops = 0
+	cg.err = nil
+	clear(cg.gEmbed)
+	clear(cg.touched)
+	clear(cg.gWz)
+	clear(cg.gBz)
+	clear(cg.candGA)
+	clear(cg.candGB)
+	clear(cg.candGC)
+	clear(cg.candGBi)
+	clear(cg.outGA)
+	clear(cg.outGB)
+	clear(cg.outGC)
+	clear(cg.outGBi)
+
 	if len(chunk) < 2 {
 		cg.err = fmt.Errorf("chunk too short: %d", len(chunk))
-		return cg
+		return
 	}
 
 	T := len(chunk) - 1
@@ -369,36 +433,38 @@ func (g *PolyGRU) computeChunkLocal(chunk []int, batchScale float64) chunkGrads 
 	candCols := g.Cand.ActiveCols()
 	outCols := g.Out.ActiveCols()
 
-	uCache := make([][]float64, T)
-	zCache := make([][]float64, T)
-	candCache := make([][]float64, T)
-	hCache := make([][]float64, T+1)
-	logitsCache := make([][]float64, T)
-	hCache[0] = make([]float64, H)
-	probs := make([]float64, V)
+	uFlat := cg.uFlat[:T*activeIn]
+	zFlat := cg.zFlat[:T*H]
+	candFlat := cg.candFlat[:T*H]
+	hFlat := cg.hFlat[:(T+1)*H]
+	clear(hFlat[:H]) // h_0 = 0
+	logitsFlat := cg.logitsFlat[:T*V]
+	probs := cg.probs
 
 	var ops int64
 	totalLoss := 0.0
 	invT := batchScale / float64(T)
 
-	// Forward pass over T steps (read-only on g).
+	// Forward pass over T steps (read-only on g, zero heap allocations).
 	for t := 0; t < T; t++ {
 		tok := chunk[t]
 		if tok < 0 || tok >= V {
 			tok = 0
 		}
-		u := make([]float64, activeIn)
+		u := uFlat[t*activeIn : (t+1)*activeIn]
+		hPrev := hFlat[t*H : (t+1)*H]
+		hNext := hFlat[(t+1)*H : (t+2)*H]
+		candVal := candFlat[t*H : (t+1)*H]
+		z := zFlat[t*H : (t+1)*H]
+		logits := logitsFlat[t*V : (t+1)*V]
+
 		ebase := tok * g.EmbedDim
 		for d := 0; d < g.EmbedDim; d++ {
 			u[d] = math.Tanh(g.Embed[ebase+d])
 			ops += 10
 		}
-		copy(u[g.EmbedDim:], hCache[t])
-		uCache[t] = u
+		copy(u[g.EmbedDim:], hPrev)
 
-		candVal := make([]float64, H)
-		z := make([]float64, H)
-		hNext := make([]float64, H)
 		for j := 0; j < H; j++ {
 			csum := g.Cand.Bias[j]
 			cbase := j * inDim
@@ -419,14 +485,10 @@ func (g *PolyGRU) computeChunkLocal(chunk []int, batchScale float64) chunkGrads 
 			ops += int64(activeIn * 2)
 			zj := sigmoid(zsum)
 			z[j] = zj
-			hNext[j] = (1.0-zj)*hCache[t][j] + zj*cv
+			hNext[j] = (1.0-zj)*hPrev[j] + zj*cv
 			ops += 12
 		}
-		candCache[t] = candVal
-		zCache[t] = z
-		hCache[t+1] = hNext
 
-		logits := make([]float64, V)
 		for o := 0; o < V; o++ {
 			sum := g.Out.Bias[o]
 			base := o * g.HiddenDim
@@ -437,7 +499,6 @@ func (g *PolyGRU) computeChunkLocal(chunk []int, batchScale float64) chunkGrads 
 			}
 			logits[o] = sum
 		}
-		logitsCache[t] = logits
 
 		ops += softmaxProbs(logits, probs)
 		p := probs[chunk[t+1]]
@@ -448,16 +509,23 @@ func (g *PolyGRU) computeChunkLocal(chunk []int, batchScale float64) chunkGrads 
 	}
 
 	// Backward pass (BPTT from T-1 down to 0).
-	dhNext := make([]float64, H)
-	dhOut := make([]float64, H)
-	dCand := make([]float64, H)
-	duTotal := make([]float64, activeIn)
-	dhPrev := make([]float64, H)
+	dhNext := cg.dhNext[:H]
+	clear(dhNext)
+	dhOut := cg.dhOut[:H]
+	dCand := cg.dCand[:H]
+	duTotal := cg.duTotal[:activeIn]
+	dhPrev := cg.dhPrev[:H]
 
 	for t := T - 1; t >= 0; t-- {
-		ops += softmaxProbs(logitsCache[t], probs)
+		logits := logitsFlat[t*V : (t+1)*V]
+		hCur := hFlat[(t+1)*H : (t+2)*H]
+		hPrv := hFlat[t*H : (t+1)*H]
+		candVal := candFlat[t*H : (t+1)*H]
+		z := zFlat[t*H : (t+1)*H]
+		u := uFlat[t*activeIn : (t+1)*activeIn]
+
+		ops += softmaxProbs(logits, probs)
 		clear(dhOut)
-		hCur := hCache[t+1]
 		for o := 0; o < V; o++ {
 			dp := probs[o] * invT
 			if o == chunk[t+1] {
@@ -490,12 +558,11 @@ func (g *PolyGRU) computeChunkLocal(chunk []int, batchScale float64) chunkGrads 
 		}
 
 		clear(duTotal)
-		u := uCache[t]
 		for j := 0; j < H; j++ {
 			dh := dhOut[j] + dhNext[j]
-			zj := zCache[t][j]
+			zj := z[j]
 			dCand[j] = dh * zj
-			dz := dh * (candCache[t][j] - hCache[t][j])
+			dz := dh * (candVal[j] - hPrv[j])
 			dzPre := dz * zj * (1.0 - zj)
 			dhPrev[j] = dh * (1.0 - zj)
 			cg.gBz[j] += dzPre
@@ -508,7 +575,7 @@ func (g *PolyGRU) computeChunkLocal(chunk []int, batchScale float64) chunkGrads 
 		}
 
 		for j := 0; j < H; j++ {
-			cv := candCache[t][j]
+			cv := candVal[j]
 			dp := dCand[j] * (1.0 - cv*cv)
 			cg.candGBi[j] += dp
 			ops += 4
@@ -556,7 +623,6 @@ func (g *PolyGRU) computeChunkLocal(chunk []int, batchScale float64) chunkGrads 
 
 	cg.loss = totalLoss
 	cg.ops = ops
-	return cg
 }
 
 // ComputeChunkGradients runs exact BPTT on a single chunk.
@@ -565,7 +631,8 @@ func (g *PolyGRU) ComputeChunkGradients(chunk []int) (float64, int64, error) {
 }
 
 // ComputeBatchChunkGradients runs exact truncated BPTT across mini-batch chunks
-// concurrently in goroutines and reduces them in strict deterministic order 0..B-1.
+// concurrently using pre-allocated worker scratch pools and reduces in strict
+// deterministic order 0..B-1.
 func (g *PolyGRU) ComputeBatchChunkGradients(chunks [][]int) (float64, int64, error) {
 	if len(chunks) == 0 {
 		return 0, 0, fmt.Errorf("empty chunk batch")
@@ -578,18 +645,24 @@ func (g *PolyGRU) ComputeBatchChunkGradients(chunks [][]int) (float64, int64, er
 	clear(g.gBz)
 
 	B := len(chunks)
+	maxT := 1
+	for _, ch := range chunks {
+		if len(ch)-1 > maxT {
+			maxT = len(ch) - 1
+		}
+	}
+	g.ensureWorkers(B, maxT)
 	invB := 1.0 / float64(B)
-	results := make([]chunkGrads, B)
 
 	if B == 1 {
-		results[0] = g.computeChunkLocal(chunks[0], 1.0)
+		g.computeChunkInto(g.workers[0], chunks[0], 1.0)
 	} else {
 		var wg sync.WaitGroup
 		wg.Add(B)
 		for b := 0; b < B; b++ {
 			go func(idx int) {
 				defer wg.Done()
-				results[idx] = g.computeChunkLocal(chunks[idx], invB)
+				g.computeChunkInto(g.workers[idx], chunks[idx], invB)
 			}(b)
 		}
 		wg.Wait()
@@ -599,7 +672,7 @@ func (g *PolyGRU) ComputeBatchChunkGradients(chunks [][]int) (float64, int64, er
 	totalLoss := 0.0
 	var totalOps int64
 	for b := 0; b < B; b++ {
-		r := results[b]
+		r := g.workers[b]
 		totalOps += r.ops
 		if r.err != nil {
 			return 0, totalOps, r.err

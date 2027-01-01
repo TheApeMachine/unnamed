@@ -10,10 +10,11 @@ LR          ?= 0.01
 REL_TOL     ?= 0.01
 PLATEAU     ?= 0.01
 
-.PHONY: run benchmark single stage2 stage3 stage3b tinystories test clean
+.PHONY: run benchmark single stage2 stage3 stage3b tinystories tinystories-large tinystories-250b tinystories-2layer paper test clean
 
-## Run the 10-seed 2x2 matched-compute evaluation benchmark.
-run: benchmark
+## Launch interactive evaluation REPL for the latest trained model checkpoint.
+run:
+	go run ./cmd/stage4 -interactive
 
 ## Run the Stage 2 deep multi-class classification benchmark.
 stage2:
@@ -35,6 +36,16 @@ tinystories:
 tinystories-large:
 	go run ./cmd/stage3b -corpus data/tinystories_1m.txt -emb 12 -hidden 96 -init-hidden 48 -chunk 48 -budget 60000000000 -seeds 1 -seed 5000
 	go run ./cmd/stage4 -ckpt runs/checkpoint_tinystories_1m_evolving_adaptive_seed5000.json -corpus data/tinystories_1m.txt
+
+## Heavy TinyStories run (4M chars, H=64->96->128, 250B FLOPs/model) + Stage 4 auditable evaluation.
+tinystories-250b:
+	go run ./cmd/stage3b -corpus data/tinystories_4m.txt -emb 16 -hidden 128 -init-hidden 64 -chunk 64 -budget 250000000000 -seeds 1 -seed 5000
+	go run ./cmd/stage4 -ckpt runs/checkpoint_tinystories_4m_evolving_adaptive_seed5000.json -corpus data/tinystories_4m.txt
+
+## 2-layer hoisted-basis 4-way showdown (bottom-up adaptive, quad MGU, scalar MGU, true 2-gate GRU).
+tinystories-2layer:
+	go run ./cmd/stacked -corpus data/blended_4m.txt -emb 16 -hidden 64 -chunk 64 -budget 1200000000000 -promo-frac 0.15 -seed 5000
+	go run ./cmd/stage4 -ckpt runs/checkpoint_2layer_blended_4m_bottom_up_adaptive_mgu_seed5000.json -corpus data/blended_4m.txt
 
 benchmark:
 	go run ./cmd/experiment -benchmark \
@@ -67,6 +78,11 @@ single:
 ## Run unit tests and finite-difference gradient checks.
 test:
 	go test -v ./...
+
+## Build the LaTeX research paper (paper/main.pdf) with live plots from runs/*.json.
+paper:
+	python3 paper/gen_plots.py
+	cd paper && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
 
 ## Remove generated run artifacts.
 clean:

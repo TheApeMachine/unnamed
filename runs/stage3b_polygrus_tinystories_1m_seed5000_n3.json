@@ -8,8 +8,8 @@
     "chunk_len": 32,
     "budget_ops": 8000000000,
     "evolve_fracs": [
-      0.35,
-      0.65
+      0.25,
+      0.55
     ],
     "learning_rate": 0.015,
     "rel_tolerance": 0.002,
@@ -19,59 +19,74 @@
     "num_seeds": 3
   },
   "adaptive_wins_vs_fixed_quadratic": 3,
+  "adaptive_wins_vs_fixed_quadratic_init": 0,
   "adaptive_wins_vs_fixed_scalar": 3,
   "quadratic_wins_vs_fixed_scalar": 3,
   "mean_test_bpc": {
-    "evolving_adaptive": 2.7140324086909464,
-    "fixed_quadratic": 2.7683584401925634,
-    "fixed_scalar": 3.1842636723495
+    "evolving_adaptive": 2.813140203399513,
+    "fixed_quadratic": 2.909075002554318,
+    "fixed_quadratic_init": 2.6023146751341546,
+    "fixed_scalar": 3.333939197291316
   },
   "mean_test_perplexity": {
-    "evolving_adaptive": 6.5615429888992285,
-    "fixed_quadratic": 6.8143567147504065,
-    "fixed_scalar": 9.123716610511432
+    "evolving_adaptive": 7.028369859114692,
+    "fixed_quadratic": 7.511951752712594,
+    "fixed_quadratic_init": 6.072806088940851,
+    "fixed_scalar": 10.18228811417212
   },
   "mean_test_accuracy": {
-    "evolving_adaptive": 0.44936234058514635,
-    "fixed_quadratic": 0.4312744852879887,
-    "fixed_scalar": 0.35842293906810035
+    "evolving_adaptive": 0.4283570892723181,
+    "fixed_quadratic": 0.4028507126781695,
+    "fixed_quadratic_init": 0.4741185296324081,
+    "fixed_scalar": 0.340418437942819
   },
   "mean_word_hit_rate": {
-    "evolving_adaptive": 0.5653086419753086,
-    "fixed_quadratic": 0.6125356125356126,
-    "fixed_scalar": 0.4805128205128205
+    "evolving_adaptive": 0.5698344865011531,
+    "fixed_quadratic": 0.5362233169129721,
+    "fixed_quadratic_init": 0.6663247863247863,
+    "fixed_scalar": 0.508128078817734
   },
   "mean_active_parameters": {
-    "evolving_adaptive": 22241.666666666668,
+    "evolving_adaptive": 22356.666666666668,
     "fixed_quadratic": 23131,
+    "fixed_quadratic_init": 8795,
     "fixed_scalar": 14235
   },
   "mean_steps": {
-    "evolving_adaptive": 558,
-    "fixed_quadratic": 320,
-    "fixed_scalar": 725
+    "evolving_adaptive": 254.33333333333337,
+    "fixed_quadratic": 162,
+    "fixed_quadratic_init": 434,
+    "fixed_scalar": 367
   },
   "mean_total_ops": {
-    "evolving_adaptive": 8034990520.666666,
-    "fixed_quadratic": 8034105323.333334,
-    "fixed_scalar": 8012439796
+    "evolving_adaptive": 8051521292.666666,
+    "fixed_quadratic": 8039667979.333332,
+    "fixed_quadratic_init": 8027710304,
+    "fixed_scalar": 8015453533.333334
   },
   "mean_evolve_ops": {
-    "evolving_adaptive": 367660850,
-    "fixed_quadratic": 140518870,
-    "fixed_scalar": 99611406
+    "evolving_adaptive": 353323372.6666667,
+    "fixed_quadratic": 84311322,
+    "fixed_quadratic_init": 63686772,
+    "fixed_scalar": 55339670
   },
   "mean_degree_histogram": {
     "evolving_adaptive": [
-      158.33333333333331,
-      725,
-      7860.333333333334,
-      152.33333333333331
+      63.33333333333333,
+      784,
+      7912.333333333334,
+      136.33333333333334
     ],
     "fixed_quadratic": [
       0,
       0,
       8896,
+      0
+    ],
+    "fixed_quadratic_init": [
+      0,
+      0,
+      3424,
       0
     ],
     "fixed_scalar": [
@@ -88,43 +103,43 @@
         "label": "evolving_adaptive",
         "edge_kind": "adaptive",
         "evolving": true,
-        "train_bpc": 2.586938127095357,
-        "val_bpc": 2.790986206491005,
-        "test_bpc": 2.711075978232506,
-        "test_perplexity": 6.548098293333904,
-        "test_accuracy": 0.45136284071017757,
-        "word_hit_rate": 0.52,
-        "mean_gen_entropy": 2.1517009826076388,
-        "active_parameters": 22246,
+        "train_bpc": 2.710117896215548,
+        "val_bpc": 2.887032323380094,
+        "test_bpc": 2.8023556485087435,
+        "test_perplexity": 6.975785352364119,
+        "test_accuracy": 0.42760690172543137,
+        "word_hit_rate": 0.6923076923076923,
+        "mean_gen_entropy": 2.0034896398214603,
+        "active_parameters": 22358,
         "degree_histogram": [
-          149,
-          743,
-          7848,
-          156
+          64,
+          794,
+          7889,
+          149
         ],
-        "steps": 558,
-        "events": 1380,
+        "steps": 255,
+        "events": 1259,
         "compute": {
-          "train_ops": 7650389712,
+          "train_ops": 7722888112,
           "recovery_ops": 0,
-          "evolve_ops": 379195661
+          "evolve_ops": 345495108
         },
-        "total_ops": 8029585373,
+        "total_ops": 8068383220,
         "checkpoint_file": "runs/checkpoint_tinystories_1m_evolving_adaptive_seed5000.json",
-        "checkpoint_sha256": "9dd6fb5e69c633b5b60865c9588ca4014c5b2db7c42246117523c2fcafc74893",
-        "sample_text": "to bece and and saide doug and spocers a bim to the blords to sappy baled, Tim, her to the pory hing to helpiend was tal"
+        "checkpoint_sha256": "1eae106fc759d699c443b4b4bfbb15a6b6b2838d1bcfe42bc80b3710aaf13fd9",
+        "sample_text": "Tim sis and beas and to bear then.\"\nThe caster the gound.\"\n\n\n\nOne dap, hely wan the the so boor had and the car to her. "
       },
       "fixed_quadratic": {
         "label": "fixed_quadratic",
         "edge_kind": "quadratic",
         "evolving": false,
-        "train_bpc": 2.685022647514969,
-        "val_bpc": 2.8718217170150218,
-        "test_bpc": 2.754717948131702,
-        "test_perplexity": 6.7492067467960775,
-        "test_accuracy": 0.4378594648662166,
-        "word_hit_rate": 0.6153846153846154,
-        "mean_gen_entropy": 1.9622555332004574,
+        "train_bpc": 2.845907628062768,
+        "val_bpc": 3.014089549154496,
+        "test_bpc": 2.9307320971814024,
+        "test_perplexity": 7.624972303338466,
+        "test_accuracy": 0.40260065016254065,
+        "word_hit_rate": 0.5714285714285714,
+        "mean_gen_entropy": 2.3558069700273134,
         "active_parameters": 23131,
         "degree_histogram": [
           0,
@@ -132,27 +147,55 @@
           8896,
           0
         ],
-        "steps": 320,
+        "steps": 162,
         "events": 0,
         "compute": {
-          "train_ops": 7893582560,
+          "train_ops": 7955354364,
           "recovery_ops": 0,
-          "evolve_ops": 140518870
+          "evolve_ops": 84311322
         },
-        "total_ops": 8034101430,
-        "sample_text": "the briens to his saled and day, Trey wale had and and dew and day a dooded the bild the pived. She was and paned the wi"
+        "total_ops": 8039665686,
+        "sample_text": "the blay wased in thay tom and tars soun, to her wan wangt the say at to lalk wan he say tom as hippe and toy hare hamy "
+      },
+      "fixed_quadratic_init": {
+        "label": "fixed_quadratic_init",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 2.517321003413008,
+        "val_bpc": 2.694970902558135,
+        "test_bpc": 2.5861055253591907,
+        "test_perplexity": 6.004755589471673,
+        "test_accuracy": 0.49012253063265815,
+        "word_hit_rate": 0.6666666666666666,
+        "mean_gen_entropy": 1.8773236047453161,
+        "active_parameters": 8795,
+        "degree_histogram": [
+          0,
+          0,
+          3424,
+          0
+        ],
+        "steps": 434,
+        "events": 0,
+        "compute": {
+          "train_ops": 7964025852,
+          "recovery_ops": 0,
+          "evolve_ops": 63686772
+        },
+        "total_ops": 8027712624,
+        "sample_text": "to hen the tare, then was a big nem on to to the saw saide shis the was ar the was a time the core. The becowed the bome"
       },
       "fixed_scalar": {
         "label": "fixed_scalar",
         "edge_kind": "scalar",
         "evolving": false,
-        "train_bpc": 3.077910284641573,
-        "val_bpc": 3.314745957232117,
-        "test_bpc": 3.2124526831778537,
-        "test_perplexity": 9.269250462268104,
-        "test_accuracy": 0.33633408352088023,
-        "word_hit_rate": 0.5384615384615384,
-        "mean_gen_entropy": 2.3720561299561664,
+        "train_bpc": 3.205010334385709,
+        "val_bpc": 3.39281398725676,
+        "test_bpc": 3.2949875047749124,
+        "test_perplexity": 9.814994809697414,
+        "test_accuracy": 0.34583645911477867,
+        "word_hit_rate": 0.6071428571428571,
+        "mean_gen_entropy": 2.5086595126821556,
         "active_parameters": 14235,
         "degree_histogram": [
           0,
@@ -160,15 +203,15 @@
           0,
           0
         ],
-        "steps": 725,
+        "steps": 367,
         "events": 0,
         "compute": {
-          "train_ops": 7912825270,
+          "train_ops": 7960114450,
           "recovery_ops": 0,
-          "evolve_ops": 99611406
+          "evolve_ops": 55339670
         },
-        "total_ops": 8012436676,
-        "sample_text": "and tis to bund. Theed and the sur at wad ard san a belden the sand her. Me sat the wand wand birt. She bildad wale wed "
+        "total_ops": 8015454120,
+        "sample_text": "The tne wind the wann sood the wumy son lang to to pothett ane sore bint poo to an the the sany ham and the lan and this"
       }
     },
     {
@@ -177,41 +220,41 @@
         "label": "evolving_adaptive",
         "edge_kind": "adaptive",
         "evolving": true,
-        "train_bpc": 2.6535312971569196,
-        "val_bpc": 2.8112159926604137,
-        "test_bpc": 2.717779816184319,
-        "test_perplexity": 6.578596449063428,
-        "test_accuracy": 0.44811202800700173,
-        "word_hit_rate": 0.5833333333333334,
-        "mean_gen_entropy": 2.0325008988825553,
-        "active_parameters": 22238,
+        "train_bpc": 2.7217070432788613,
+        "val_bpc": 2.861613451456066,
+        "test_bpc": 2.807200440282668,
+        "test_perplexity": 6.999250489881752,
+        "test_accuracy": 0.4358589647411853,
+        "word_hit_rate": 0.5357142857142857,
+        "mean_gen_entropy": 2.226066139493816,
+        "active_parameters": 22342,
         "degree_histogram": [
-          165,
-          703,
-          7888,
-          140
+          77,
+          765,
+          7924,
+          130
         ],
-        "steps": 559,
-        "events": 1403,
+        "steps": 254,
+        "events": 1262,
         "compute": {
-          "train_ops": 7676056060,
+          "train_ops": 7693314092,
           "recovery_ops": 0,
-          "evolve_ops": 362911650
+          "evolve_ops": 358880958
         },
-        "total_ops": 8038967710,
-        "sample_text": "the wass. They say and hen sted. Sand was she sall a lit ding. They salls in a bann was a cigh win hery werter. They saw"
+        "total_ops": 8052195050,
+        "sample_text": "\"Yame ta pall and sorid the to cark lay wom and he come to the saed her pid tome to some to cee som a lom. She said, \"Ya"
       },
       "fixed_quadratic": {
         "label": "fixed_quadratic",
         "edge_kind": "quadratic",
         "evolving": false,
-        "train_bpc": 2.6878369242707407,
-        "val_bpc": 2.942246809924035,
-        "test_bpc": 2.80354922364097,
-        "test_perplexity": 6.98155896968183,
-        "test_accuracy": 0.42135533883470866,
-        "word_hit_rate": 0.6666666666666666,
-        "mean_gen_entropy": 2.291657905692661,
+        "train_bpc": 2.799489815141821,
+        "val_bpc": 3.020085318740812,
+        "test_bpc": 2.909932600532311,
+        "test_perplexity": 7.51583086279533,
+        "test_accuracy": 0.40185046261565394,
+        "word_hit_rate": 0.5172413793103449,
+        "mean_gen_entropy": 2.349443493932829,
         "active_parameters": 23131,
         "degree_histogram": [
           0,
@@ -219,27 +262,55 @@
           8896,
           0
         ],
-        "steps": 320,
+        "steps": 162,
         "events": 0,
         "compute": {
-          "train_ops": 7893588560,
+          "train_ops": 7955357564,
           "recovery_ops": 0,
-          "evolve_ops": 140518870
+          "evolve_ops": 84311322
         },
-        "total_ops": 8034107430,
-        "sample_text": "the bald a billy was not i goud, \"I caly san to pere said. He was a lid opoe to hee a pale the laver pat in a pilled and"
+        "total_ops": 8039668886,
+        "sample_text": "the wasted the bave wor to cis nalt so hes las to the sou ler the cis neen. He was. The war lil sase dan so love to co k"
+      },
+      "fixed_quadratic_init": {
+        "label": "fixed_quadratic_init",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 2.5241331365421336,
+        "val_bpc": 2.696052988743286,
+        "test_bpc": 2.6141216261995837,
+        "test_perplexity": 6.122503214293966,
+        "test_accuracy": 0.46586646661665415,
+        "word_hit_rate": 0.6923076923076923,
+        "mean_gen_entropy": 1.865036890684881,
+        "active_parameters": 8795,
+        "degree_histogram": [
+          0,
+          0,
+          3424,
+          0
+        ],
+        "steps": 434,
+        "events": 0,
+        "compute": {
+          "train_ops": 7964019212,
+          "recovery_ops": 0,
+          "evolve_ops": 63686772
+        },
+        "total_ops": 8027705984,
+        "sample_text": "the bigire and the wigh had sou. Sour and she the bittle pared and he prue and saig the saw with stor. They hit the part"
       },
       "fixed_scalar": {
         "label": "fixed_scalar",
         "edge_kind": "scalar",
         "evolving": false,
-        "train_bpc": 2.9329073311117493,
-        "val_bpc": 3.113288355998716,
-        "test_bpc": 3.0190524963487197,
-        "test_perplexity": 8.106350167312492,
-        "test_accuracy": 0.4001000250062516,
-        "word_hit_rate": 0.4230769230769231,
-        "mean_gen_entropy": 2.4392122381873262,
+        "train_bpc": 3.0222209300043845,
+        "val_bpc": 3.1960698837645767,
+        "test_bpc": 3.1104480861230663,
+        "test_perplexity": 8.636507885327424,
+        "test_accuracy": 0.361090272568142,
+        "word_hit_rate": 0.4,
+        "mean_gen_entropy": 2.486193172642163,
         "active_parameters": 14235,
         "degree_histogram": [
           0,
@@ -247,15 +318,15 @@
           0,
           0
         ],
-        "steps": 725,
+        "steps": 367,
         "events": 0,
         "compute": {
-          "train_ops": 7912825910,
+          "train_ops": 7960110050,
           "recovery_ops": 0,
-          "evolve_ops": 99611406
+          "evolve_ops": 55339670
         },
-        "total_ops": 8012437316,
-        "sample_text": "sou big. The bit warps tom her ind srond wat sor and has bary and sid waige somere, soe bily war wod ind war she boger s"
+        "total_ops": 8015449720,
+        "sample_text": "The sourd and the wenked i a bag wint tous bom tound we se soy wad herisr. Sher wam were sanly a wit it his sat tor he d"
       }
     },
     {
@@ -264,41 +335,41 @@
         "label": "evolving_adaptive",
         "edge_kind": "adaptive",
         "evolving": true,
-        "train_bpc": 2.631267378576437,
-        "val_bpc": 2.7950615126716514,
-        "test_bpc": 2.713241431656015,
-        "test_perplexity": 6.557934224300355,
-        "test_accuracy": 0.4486121530382596,
-        "word_hit_rate": 0.5925925925925926,
-        "mean_gen_entropy": 1.989692350789298,
-        "active_parameters": 22241,
+        "train_bpc": 2.706341605217313,
+        "val_bpc": 2.871339167125965,
+        "test_bpc": 2.829864521407128,
+        "test_perplexity": 7.110073735098208,
+        "test_accuracy": 0.4216054013503376,
+        "word_hit_rate": 0.48148148148148145,
+        "mean_gen_entropy": 2.1893425939508484,
+        "active_parameters": 22370,
         "degree_histogram": [
-          161,
-          729,
-          7845,
-          161
+          49,
+          793,
+          7924,
+          130
         ],
-        "steps": 557,
-        "events": 1373,
+        "steps": 254,
+        "events": 1235,
         "compute": {
-          "train_ops": 7675543240,
+          "train_ops": 7678391556,
           "recovery_ops": 0,
-          "evolve_ops": 360875239
+          "evolve_ops": 355594052
         },
-        "total_ops": 8036418479,
-        "sample_text": "The was hot. Lras a bogh the dromhed and the rory bom fon wore saw the tor and bely and the was th hor. The her was ser."
+        "total_ops": 8033985608,
+        "sample_text": "the sar he hanpet and shant hil dunt the bot sad and ho ple the pill. The bot suthed the bired to and and sare was hed h"
       },
       "fixed_quadratic": {
         "label": "fixed_quadratic",
         "edge_kind": "quadratic",
         "evolving": false,
-        "train_bpc": 2.6849525275743833,
-        "val_bpc": 2.8472955441189156,
-        "test_bpc": 2.746808148805019,
-        "test_perplexity": 6.71230442777331,
-        "test_accuracy": 0.4346086521630408,
-        "word_hit_rate": 0.5555555555555556,
-        "mean_gen_entropy": 2.0756052919064696,
+        "train_bpc": 2.809110687134814,
+        "val_bpc": 2.9712323171907546,
+        "test_bpc": 2.8865603099492416,
+        "test_perplexity": 7.395052092003986,
+        "test_accuracy": 0.4041010252563141,
+        "word_hit_rate": 0.52,
+        "mean_gen_entropy": 1.905024443155412,
         "active_parameters": 23131,
         "degree_histogram": [
           0,
@@ -306,27 +377,55 @@
           8896,
           0
         ],
-        "steps": 320,
+        "steps": 162,
         "events": 0,
         "compute": {
-          "train_ops": 7893588240,
+          "train_ops": 7955358044,
           "recovery_ops": 0,
-          "evolve_ops": 140518870
+          "evolve_ops": 84311322
         },
-        "total_ops": 8034107110,
-        "sample_text": "the was wit hud mom wit mound fate was so ther and stot the panle so sal in the srang to her was afeals a bit was a tims"
+        "total_ops": 8039669366,
+        "sample_text": "the das the tlres the plomed apd her the dome, the susly and the wighed a big stot and and pas thed is the sithed ther h"
+      },
+      "fixed_quadratic_init": {
+        "label": "fixed_quadratic_init",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 2.5632784894698037,
+        "val_bpc": 2.722547202046854,
+        "test_bpc": 2.6067168738436894,
+        "test_perplexity": 6.091159463056915,
+        "test_accuracy": 0.466366591647912,
+        "word_hit_rate": 0.64,
+        "mean_gen_entropy": 1.959387975225989,
+        "active_parameters": 8795,
+        "degree_histogram": [
+          0,
+          0,
+          3424,
+          0
+        ],
+        "steps": 434,
+        "events": 0,
+        "compute": {
+          "train_ops": 7964025532,
+          "recovery_ops": 0,
+          "evolve_ops": 63686772
+        },
+        "total_ops": 8027712304,
+        "sample_text": "the bourtet. Lhey and sparked bolt and the wat and sit, here wan to pan and he fally and he pookeds oumed the poor has w"
       },
       "fixed_scalar": {
         "label": "fixed_scalar",
         "edge_kind": "scalar",
         "evolving": false,
-        "train_bpc": 3.181609929483913,
-        "val_bpc": 3.419896759685641,
-        "test_bpc": 3.3212858375219265,
-        "test_perplexity": 9.995549201953699,
-        "test_accuracy": 0.3388347086771693,
-        "word_hit_rate": 0.48,
-        "mean_gen_entropy": 2.4987114001886854,
+        "train_bpc": 3.518170620645578,
+        "val_bpc": 3.642060167999342,
+        "test_bpc": 3.5963820009759697,
+        "test_perplexity": 12.095361647491524,
+        "test_accuracy": 0.3143285821455364,
+        "word_hit_rate": 0.5172413793103449,
+        "mean_gen_entropy": 2.9236513115754255,
         "active_parameters": 14235,
         "degree_histogram": [
           0,
@@ -334,15 +433,15 @@
           0,
           0
         ],
-        "steps": 725,
+        "steps": 367,
         "events": 0,
         "compute": {
-          "train_ops": 7912833990,
+          "train_ops": 7960117090,
           "recovery_ops": 0,
-          "evolve_ops": 99611406
+          "evolve_ops": 55339670
         },
-        "total_ops": 8012445396,
-        "sample_text": "bom the bem. \nHeed and come wet sume the to sut waretemed send hare wome bame hit and a so lame any houn ind sand touled"
+        "total_ops": 8015456760,
+        "sample_text": "to an sased ars is tor is we w amy to the so lo we tidud a he tise tamed bod tig we to bo tinod tolesed win bas to waled"
       }
     }
   ]

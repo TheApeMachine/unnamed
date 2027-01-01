@@ -32,12 +32,18 @@ Dense 1D control (`runs/benchmark_1d_noisy_seed1000_n10.json`, 10 unseen seeds):
 - Allow each edge to adapt its own orthogonal Legendre polynomial degree (`0` pruned ↔ `1` scalar ↔ `2` quadratic $P_2$ ↔ `3` cubic $P_3$).
 - Falsifiable check: match or beat v3 on the same 20 unseen `multidim_sparse` seeds at lower measured FLOPs.
 
-### Final Gate — Self-Naming (UNMET)
+### Final Gate — Self-Naming (PRE-REGISTERED, UNMET)
 
-The repository remains `unnamed` until a sequence/language model built on this evolving substrate:
-1. beats its matched-FLOP fixed-topology sequence baseline on held-out loss (BPC/perplexity);
-2. generates its own name directly from its own learned weights (no external LLM or hardcoded word bank);
-3. emits an auditable artifact recording the exact prompt, checkpoint hash, token-by-token logits/probabilities, entropy, and evolutionary history.
+The repository remains `unnamed` until a sequence/language model built on this evolving substrate meets all of the following **pre-registered** criteria:
+1. **Matched-FLOP sequence win:** `evolving_2layer_adaptive` (`StackedPolyGRU`, `H=64`, adaptive Legendre degree `0/1/2/3`) beats `fixed_2layer_scalar` (standard 2-layer GRU) and matches or beats `fixed_2layer_quad` on held-out test BPC at strictly matched total FLOPs (`1T` FLOPs/model).
+2. **Fluency bar:** Held-out test `BPC <= 1.60` and generated `word_hit_rate >= 90%` on unseen chronological test splits.
+3. **Uncheated corpus & neutral prompts (pre-registered before training):**
+   - Corpus: `data/blended_4m.txt` — 80% TinyStories (`TinyStoriesV2-GPT4-valid.txt`) + 20% Michael Faraday's *The Chemical History of a Candle* (public-domain Project Gutenberg #14474, clean ASCII). No hand-seeded project names or external LLM calls.
+   - Pre-registered neutral prompts (`temp=0.65`, `top_k=8`, `seed=777`):
+     1. `"Once upon a time, "`
+     2. `"The little system grew and its name was "`
+     3. `"In the light of the candle, they called it "`
+4. **Auditable artifact:** Emits a JSON artifact recording the checkpoint path, SHA-256 hash, held-out BPC/perplexity/accuracy, degree histogram, and exact token-by-token probabilities and Shannon entropy for every generated character.
 
 ## Current substrate (Stage 1)
 

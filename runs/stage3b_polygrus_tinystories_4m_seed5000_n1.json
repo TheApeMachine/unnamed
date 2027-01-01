@@ -1,0 +1,175 @@
+{
+  "config": {
+    "corpus": "tinystories_4m",
+    "vocab_size": 71,
+    "embed_dim": 16,
+    "hidden_dim": 128,
+    "init_hidden": 64,
+    "chunk_len": 64,
+    "budget_ops": 250000000000,
+    "evolve_fracs": [
+      0.25,
+      0.55
+    ],
+    "learning_rate": 0.015,
+    "rel_tolerance": 0.002,
+    "max_prune_fraction": 0.1,
+    "prompt": "Once upon a time, ",
+    "seed": 5000,
+    "num_seeds": 1
+  },
+  "adaptive_wins_vs_fixed_quadratic": 1,
+  "adaptive_wins_vs_fixed_scalar": 1,
+  "quadratic_wins_vs_fixed_scalar": 1,
+  "mean_test_bpc": {
+    "evolving_adaptive": 1.8201115946178863,
+    "fixed_quadratic": 1.837529990119623,
+    "fixed_scalar": 2.025618704136361
+  },
+  "mean_test_perplexity": {
+    "evolving_adaptive": 3.53108510931051,
+    "fixed_quadratic": 3.5739761082777233,
+    "fixed_scalar": 4.0716645397100475
+  },
+  "mean_test_accuracy": {
+    "evolving_adaptive": 0.6174043510877719,
+    "fixed_quadratic": 0.6189047261815454,
+    "fixed_scalar": 0.5816454113528382
+  },
+  "mean_word_hit_rate": {
+    "evolving_adaptive": 0.8260869565217391,
+    "fixed_quadratic": 0.8695652173913043,
+    "fixed_scalar": 0.8846153846153846
+  },
+  "mean_active_parameters": {
+    "evolving_adaptive": 71972,
+    "fixed_quadratic": 74935,
+    "fixed_scalar": 47415
+  },
+  "mean_steps": {
+    "evolving_adaptive": 1348,
+    "fixed_quadratic": 795,
+    "fixed_scalar": 1726
+  },
+  "mean_total_ops": {
+    "evolving_adaptive": 250113395411,
+    "fixed_quadratic": 250302469672,
+    "fixed_scalar": 250062463798
+  },
+  "mean_evolve_ops": {
+    "evolving_adaptive": 1476926515,
+    "fixed_quadratic": 802826982,
+    "fixed_scalar": 693541762
+  },
+  "mean_degree_histogram": {
+    "evolving_adaptive": [
+      769,
+      1889,
+      24398,
+      464
+    ],
+    "fixed_quadratic": [
+      0,
+      0,
+      27520,
+      0
+    ],
+    "fixed_scalar": [
+      0,
+      27520,
+      0,
+      0
+    ]
+  },
+  "seeds": [
+    {
+      "seed": 5000,
+      "evolving_adaptive": {
+        "label": "evolving_adaptive",
+        "edge_kind": "adaptive",
+        "evolving": true,
+        "train_bpc": 1.9039096062230878,
+        "val_bpc": 2.1799597007834715,
+        "test_bpc": 1.8201115946178863,
+        "test_perplexity": 3.53108510931051,
+        "test_accuracy": 0.6174043510877719,
+        "word_hit_rate": 0.8260869565217391,
+        "mean_gen_entropy": 1.3723720303650377,
+        "active_parameters": 71972,
+        "degree_histogram": [
+          769,
+          1889,
+          24398,
+          464
+        ],
+        "steps": 1348,
+        "events": 4481,
+        "compute": {
+          "train_ops": 248636468896,
+          "recovery_ops": 0,
+          "evolve_ops": 1476926515
+        },
+        "total_ops": 250113395411,
+        "checkpoint_file": "runs/checkpoint_tinystories_4m_evolving_adaptive_seed5000.json",
+        "checkpoint_sha256": "10a3859fd8f2bed93bdb2678f16e57b9fc286492f9e406e089a091cb26806699",
+        "sample_text": "there was a catches like the sangran. The ball was very broth was toy thanked with his friends and the cat dring. The li"
+      },
+      "fixed_quadratic": {
+        "label": "fixed_quadratic",
+        "edge_kind": "quadratic",
+        "evolving": false,
+        "train_bpc": 1.9763271154290494,
+        "val_bpc": 2.300706455345685,
+        "test_bpc": 1.837529990119623,
+        "test_perplexity": 3.5739761082777233,
+        "test_accuracy": 0.6189047261815454,
+        "word_hit_rate": 0.8695652173913043,
+        "mean_gen_entropy": 1.2714751456577436,
+        "active_parameters": 74935,
+        "degree_histogram": [
+          0,
+          0,
+          27520,
+          0
+        ],
+        "steps": 795,
+        "events": 0,
+        "compute": {
+          "train_ops": 249499642690,
+          "recovery_ops": 0,
+          "evolve_ops": 802826982
+        },
+        "total_ops": 250302469672,
+        "sample_text": "there was a pinery a boy happy. An the sunge were with the sad. The little bird named Said. They and had a llowed and do"
+      },
+      "fixed_scalar": {
+        "label": "fixed_scalar",
+        "edge_kind": "scalar",
+        "evolving": false,
+        "train_bpc": 2.1999636354880305,
+        "val_bpc": 2.5200248178345728,
+        "test_bpc": 2.025618704136361,
+        "test_perplexity": 4.0716645397100475,
+        "test_accuracy": 0.5816454113528382,
+        "word_hit_rate": 0.8846153846153846,
+        "mean_gen_entropy": 1.5988219952329676,
+        "active_parameters": 47415,
+        "degree_histogram": [
+          0,
+          27520,
+          0,
+          0
+        ],
+        "steps": 1726,
+        "events": 0,
+        "compute": {
+          "train_ops": 249368922036,
+          "recovery_ops": 0,
+          "evolve_ops": 693541762
+        },
+        "total_ops": 250062463798,
+        "sample_text": "the would a mats and stared to him, Tim loved to he who glayed to help hear and the bird to help felt and thing the beot"
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+[
+  {
+    "label": "evolving_2layer_plateau",
+    "final_hidden": 96,
+    "test_bpc": 1.7717726253666828,
+    "test_perplexity": 3.4147326393367905,
+    "test_accuracy": 0.6276569142285572,
+    "word_hit_rate": 0.9166666666666666,
+    "mean_gen_entropy": 0.9905741796338315,
+    "active_parameters": 102839,
+    "steps": 1620,
+    "total_ops": 500420445948,
+    "grow_events": [
+      {
+        "step": 800,
+        "budget_frac": 0.33530155326,
+        "active_hidden": 80,
+        "val_bpc": 2.5596403908524925
+      },
+      {
+        "step": 960,
+        "budget_frac": 0.43411969706,
+        "active_hidden": 96,
+        "val_bpc": 2.5683961817394416
+      }
+    ],
+    "checkpoint_file": "runs/checkpoint_2layer_evolving_2layer_plateau_seed5000.json",
+    "checkpoint_sha256": "ddb4bcc706c6df3ba2f384592790660f19b30503bdfb5572c7545ed6ecf0ca30",
+    "sample_text": "there was a little girl named Sue. He hoved to the waired to the lock and special some too out the little girl named Sue. They all spacpleat again. She was some to her mom to the t",
+    "compute": {
+      "train_ops": 497864614040,
+      "recovery_ops": 0,
+      "evolve_ops": 2555831908
+    }
+  },
+  {
+    "label": "fixed_2layer_quad_init",
+    "final_hidden": 64,
+    "test_bpc": 1.6324310056775908,
+    "test_perplexity": 3.1003498161499965,
+    "test_accuracy": 0.6514128532133033,
+    "word_hit_rate": 0.9411764705882353,
+    "mean_gen_entropy": 0.7808645676968049,
+    "active_parameters": 50487,
+    "steps": 2383,
+    "total_ops": 500104883396,
+    "sample_text": "there was a little girl named Lily. The little bird. He was very scared and they played together. She was very happy to help. She want to keeped a lot and said.\n\"Thank you found yo",
+    "compute": {
+      "train_ops": 497647215610,
+      "recovery_ops": 0,
+      "evolve_ops": 2457667786
+    }
+  },
+  {
+    "label": "fixed_2layer_quad",
+    "final_hidden": 128,
+    "test_bpc": 5.002274586350169,
+    "test_perplexity": 32.05049173245507,
+    "test_accuracy": 0.10302575643910977,
+    "word_hit_rate": 0.2413793103448276,
+    "mean_gen_entropy": 3.7353700343887586,
+    "active_parameters": 173495,
+    "steps": 692,
+    "total_ops": 500838051732,
+    "sample_text": "a  ao e i e a  e e s t a a o se h hs entoe hao s s f os eo a a o htss e se we asao e so sathh te taoe se to eoe ta e fed s wfs ee we.on a d e ha e ensas s aaawsneooa a edm s a aoea",
+    "compute": {
+      "train_ops": 498125203832,
+      "recovery_ops": 0,
+      "evolve_ops": 2712847900
+    }
+  },
+  {
+    "label": "fixed_2layer_scal_init",
+    "final_hidden": 64,
+    "test_bpc": 2.0545002628239324,
+    "test_perplexity": 4.153997254963578,
+    "test_accuracy": 0.5743935983995999,
+    "word_hit_rate": 0.7714285714285715,
+    "mean_gen_entropy": 1.3392072702121882,
+    "active_parameters": 32631,
+    "steps": 5032,
+    "total_ops": 500052412336,
+    "sample_text": "there wanted to play was a smire the goll with the rilal for a timmss and said, belle was nem and a little girl not a little girl a pies and surped of the ball on the bird was a li",
+    "compute": {
+      "train_ops": 497898330672,
+      "recovery_ops": 0,
+      "evolve_ops": 2154081664
+    }
+  },
+  {
+    "label": "fixed_2layer_scalar",
+    "final_hidden": 128,
+    "test_bpc": 2.6711402896367002,
+    "test_perplexity": 6.369324121896427,
+    "test_accuracy": 0.44236059014753687,
+    "word_hit_rate": 0.6666666666666666,
+    "mean_gen_entropy": 1.9499022872933434,
+    "active_parameters": 113207,
+    "steps": 1428,
+    "total_ops": 500345177402,
+    "sample_text": "the tord and to sa pliun the bend were fup. The was, sne has the po cam the was fald was hoet and so and hat fore the was that so an. Be to plhe the was salkel.\nThe bim wor a the w",
+    "compute": {
+      "train_ops": 498117447352,
+      "recovery_ops": 0,
+      "evolve_ops": 2227730050
+    }
+  }
+]

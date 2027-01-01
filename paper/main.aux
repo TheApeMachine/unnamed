@@ -1,0 +1,48 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{liu2024kan}
+\citation{evci2020rigl}
+\citation{chen2016net2net}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction and Epistemic Contract}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Substrate Architecture}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Orthogonal Legendre Polynomial Edges}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Per-edge parameter and arithmetic operation costs charged in all experiments. Additional per-node costs include $\tanh $ (10 ops), Adam updates (10 ops/active param), and softmax (6 ops/class).}}{2}{table.1}\protected@file@percent }
+\newlabel{tab:flops}{{1}{2}{Per-edge parameter and arithmetic operation costs charged in all experiments. Additional per-node costs include $\tanh $ (10 ops), Adam updates (10 ops/active param), and softmax (6 ops/class)}{table.1}{}}
+\newlabel{prop:bias-leakage}{{1}{2}{Monomial Bias Leakage}{proposition.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Explicit FLOP Accounting}{2}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Deep MLP and Recurrent \texttt  {PolyGRU} / \texttt  {StackedPolyGRU}}{2}{subsection.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Measured Structural Evolution}{3}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}$O(1)$-Pass Second-Order Gauss--Newton Saliency}{3}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Group Verification, Constant Folding, and Function-Preserving Growth}{3}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Empirical Results}{3}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Stage 1: Sparse Multidimensional Regression (Gate 0 Passed)}{3}{subsection.4.1}\protected@file@percent }
+\citation{eldan2023tinystories}
+\citation{faraday1861candle}
+\citation{hoffmann2022chinchilla}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Stage 1 unseen-seed results on \texttt  {multidim\_sparse} ($n=20$, seeds \texttt  {1000..1019}, Bayes floor $0.00250$). Wins for evolving quadratic/adaptive are reported against \texttt  {fixed\_quadratic[10]}, \texttt  {fixed\_quadratic\_init[6]}, and \texttt  {fixed\_scalar[10]} at matched or lower FLOPs.}}{4}{table.2}\protected@file@percent }
+\newlabel{tab:stage1}{{2}{4}{Stage 1 unseen-seed results on \texttt {multidim\_sparse} ($n=20$, seeds \texttt {1000..1019}, Bayes floor $0.00250$). Wins for evolving quadratic/adaptive are reported against \texttt {fixed\_quadratic[10]}, \texttt {fixed\_quadratic\_init[6]}, and \texttt {fixed\_scalar[10]} at matched or lower FLOPs}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Stage 2: Deep Multi-Class Classification}{4}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Stage 3 \& 3B/3C: Character-Level Language Modeling}{4}{subsection.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Stage 1 (\texttt  {multidim\_sparse}, 20 unseen seeds \texttt  {1000..1019}): (a)~orthogonal Legendre $P_2$ edges + $O(1)$ Gauss--Newton pruning strip $83\%$ of distractor edges ($x_3..x_5$) while preserving signal features ($x_0..x_2$); (b)~every single unseen seed lies below the $y=x$ parity line against the early-stopped matched-width control at lower total FLOPs.}}{5}{figure.1}\protected@file@percent }
+\newlabel{fig:stage1}{{1}{5}{Stage 1 (\texttt {multidim\_sparse}, 20 unseen seeds \texttt {1000..1019}): (a)~orthogonal Legendre $P_2$ edges + $O(1)$ Gauss--Newton pruning strip $83\%$ of distractor edges ($x_3..x_5$) while preserving signal features ($x_0..x_2$); (b)~every single unseen seed lies below the $y=x$ parity line against the early-stopped matched-width control at lower total FLOPs}{figure.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Matched-FLOP held-out BPC across recurrent LM regimes. Orthogonal Legendre models (blue/teal) consistently outperform standard scalar GRUs (gray) by $0.21$--$0.42$ BPC, while compute-optimal fixed Legendre edges still edge adaptive pruning on capacity-tight 2-layer models.}}{5}{figure.2}\protected@file@percent }
+\newlabel{fig:stage3}{{2}{5}{Matched-FLOP held-out BPC across recurrent LM regimes. Orthogonal Legendre models (blue/teal) consistently outperform standard scalar GRUs (gray) by $0.21$--$0.42$ BPC, while compute-optimal fixed Legendre edges still edge adaptive pruning on capacity-tight 2-layer models}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Pre-Registered Final Gate Evaluation (Unmet)}{5}{subsection.4.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Auditable per-token Shannon entropy trace from verified 2-layer checkpoint \texttt  {53370353ab0f} on Prompt 1 (``Once upon a time, there was a little girl named Sue. She liked to play...'').}}{5}{figure.3}\protected@file@percent }
+\newlabel{fig:entropy}{{3}{5}{Auditable per-token Shannon entropy trace from verified 2-layer checkpoint \texttt {53370353ab0f} on Prompt 1 (``Once upon a time, there was a little girl named Sue. She liked to play...'')}{figure.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Failure Modes and Confounds Caught}{5}{section.5}\protected@file@percent }
+\newlabel{sec:failures}{{5}{5}{Failure Modes and Confounds Caught}{section.5}{}}
+\bibcite{liu2024kan}{1}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Matched-FLOP character-level language modeling benchmarks across 1- and 2-layer recurrent architectures. $^\dagger $\texttt  {fixed\_2layer\_quad[H=128]} destabilized from scratch at $\mathrm  {lr}=0.012$, whereas plateau growth ($64{\to }96$) remained stable.}}{6}{table.3}\protected@file@percent }
+\newlabel{tab:stage3}{{3}{6}{Matched-FLOP character-level language modeling benchmarks across 1- and 2-layer recurrent architectures. $^\dagger $\texttt {fixed\_2layer\_quad[H=128]} destabilized from scratch at $\mathrm {lr}=0.012$, whereas plateau growth ($64{\to }96$) remained stable}{table.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Limitations and Roadmap}{6}{section.6}\protected@file@percent }
+\bibcite{lecun1990obd}{2}
+\bibcite{chen2016net2net}{3}
+\bibcite{evci2020rigl}{4}
+\bibcite{cho2014gru}{5}
+\bibcite{hoffmann2022chinchilla}{6}
+\bibcite{eldan2023tinystories}{7}
+\bibcite{faraday1861candle}{8}
+\gdef \@abspage@last{7}

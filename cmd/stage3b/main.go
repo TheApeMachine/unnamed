@@ -56,15 +56,17 @@ type CellResult struct {
 }
 
 type SeedResult struct {
-	Seed             int64      `json:"seed"`
-	EvolvingAdaptive CellResult `json:"evolving_adaptive"`
-	FixedQuadratic   CellResult `json:"fixed_quadratic"`
-	FixedScalar      CellResult `json:"fixed_scalar"`
+	Seed               int64      `json:"seed"`
+	EvolvingAdaptive   CellResult `json:"evolving_adaptive"`
+	FixedQuadratic     CellResult `json:"fixed_quadratic"`
+	FixedQuadraticInit CellResult `json:"fixed_quadratic_init"`
+	FixedScalar        CellResult `json:"fixed_scalar"`
 }
 
 type Summary struct {
 	Config                   Stage3BConfig         `json:"config"`
 	AdaptiveVsFixedQuadratic int                   `json:"adaptive_wins_vs_fixed_quadratic"`
+	AdaptiveVsFixedQuadInit  int                   `json:"adaptive_wins_vs_fixed_quadratic_init"`
 	AdaptiveVsFixedScalar    int                   `json:"adaptive_wins_vs_fixed_scalar"`
 	QuadVsFixedScalar        int                   `json:"quadratic_wins_vs_fixed_scalar"`
 	MeanTestBPC              map[string]float64    `json:"mean_test_bpc"`
@@ -139,6 +141,8 @@ func saveCheckpoint(path string, g *seq.PolyGRU) (string, error) {
 func runCell(
 	label string,
 	kind substrate.EdgeKind,
+	hiddenDim int,
+	initHidden int,
 	evolving bool,
 	saveBest bool,
 	cfg Stage3BConfig,
@@ -147,11 +151,7 @@ func runCell(
 	trainIDs, valEvolve, valFull, testIDs []int,
 	seed int64,
 ) CellResult {
-	initH := cfg.HiddenDim
-	if evolving && cfg.InitHidden > 0 && cfg.InitHidden < cfg.HiddenDim {
-		initH = cfg.InitHidden
-	}
-	g, err := seq.NewPolyGRUWithInit(vocab.Size(), cfg.EmbedDim, cfg.HiddenDim, initH, kind, seed)
+	g, err := seq.NewPolyGRUWithInit(vocab.Size(), cfg.EmbedDim, hiddenDim, initHidden, kind, seed)
 	if err != nil {
 		panic(err)
 	}
@@ -292,7 +292,7 @@ func main() {
 		InitHidden:       initH,
 		ChunkLen:         *chunkLen,
 		BudgetOps:        *budget,
-		EvolveFracs:      []float64{0.35, 0.65},
+		EvolveFracs:      []float64{0.25, 0.55},
 		LearningRate:     *lr,
 		RelTolerance:     *relTol,
 		MaxPruneFraction: *maxPruneFrac,
@@ -319,19 +319,23 @@ func main() {
 		Seeds:               make([]SeedResult, 0, *seeds),
 	}
 
-	fmt.Printf("Running Stage 3B PolyGRU benchmark: corpus=%s chars=%d vocab=%d emb=%d hidden=%d chunk=%d budget=%dM ops seeds=%d\n",
-		corpusName, len(allIDs), vocab.Size(), *embDim, *hidden, *chunkLen, *budget/1_000_000, *seeds)
-	fmt.Printf("%-5s | %-11s | %-11s | %-11s\n", "seed", "evolve_adap", "fixed_quad", "fixed_scal")
+	fmt.Printf("Running Stage 3B PolyGRU benchmark: corpus=%s chars=%d vocab=%d emb=%d hidden=%d (init=%d) chunk=%d budget=%dM ops seeds=%d\n",
+		corpusName, len(allIDs), vocab.Size(), *embDim, *hidden, initH, *chunkLen, *budget/1_000_000, *seeds)
+	fmt.Printf("%-5s | %-11s | %-11s | %-11s | %-11s\n", "seed", "evolve_adap", "fixed_quad", "fix_quad_in", "fixed_scal")
 
 	for i := 0; i < *seeds; i++ {
 		s := *seed + int64(i)
 		saveFirst := i == 0
-		ea := runCell("evolving_adaptive", substrate.EdgeAdaptive, true, saveFirst, cfg, vocab, trainWords, trainIDs, valEvolve, valFull, testIDs, s)
-		fq := runCell("fixed_quadratic", substrate.EdgeQuadratic, false, false, cfg, vocab, trainWords, trainIDs, valEvolve, valFull, testIDs, s)
-		fs := runCell("fixed_scalar", substrate.EdgeScalar, false, false, cfg, vocab, trainWords, trainIDs, valEvolve, valFull, testIDs, s)
+		ea := runCell("evolving_adaptive", substrate.EdgeAdaptive, cfg.HiddenDim, cfg.InitHidden, true, saveFirst, cfg, vocab, trainWords, trainIDs, valEvolve, valFull, testIDs, s)
+		fq := runCell("fixed_quadratic", substrate.EdgeQuadratic, cfg.HiddenDim, cfg.HiddenDim, false, false, cfg, vocab, trainWords, trainIDs, valEvolve, valFull, testIDs, s)
+		fqi := runCell("fixed_quadratic_init", substrate.EdgeQuadratic, cfg.InitHidden, cfg.InitHidden, false, false, cfg, vocab, trainWords, trainIDs, valEvolve, valFull, testIDs, s)
+		fs := runCell("fixed_scalar", substrate.EdgeScalar, cfg.HiddenDim, cfg.HiddenDim, false, false, cfg, vocab, trainWords, trainIDs, valEvolve, valFull, testIDs, s)
 
 		if ea.TestBPC < fq.TestBPC {
 			summary.AdaptiveVsFixedQuadratic++
+		}
+		if ea.TestBPC < fqi.TestBPC {
+			summary.AdaptiveVsFixedQuadInit++
 		}
 		if ea.TestBPC < fs.TestBPC {
 			summary.AdaptiveVsFixedScalar++
@@ -340,7 +344,7 @@ func main() {
 			summary.QuadVsFixedScalar++
 		}
 
-		for _, c := range []CellResult{ea, fq, fs} {
+		for _, c := range []CellResult{ea, fq, fqi, fs} {
 			nf := float64(*seeds)
 			summary.MeanTestBPC[c.Label] += c.TestBPC / nf
 			summary.MeanTestPerplexity[c.Label] += c.TestPerplexity / nf
@@ -358,26 +362,28 @@ func main() {
 		}
 
 		summary.Seeds = append(summary.Seeds, SeedResult{
-			Seed:             s,
-			EvolvingAdaptive: ea,
-			FixedQuadratic:   fq,
-			FixedScalar:      fs,
+			Seed:               s,
+			EvolvingAdaptive:   ea,
+			FixedQuadratic:     fq,
+			FixedQuadraticInit: fqi,
+			FixedScalar:        fs,
 		})
 
-		fmt.Printf("%-5d | %.4f bpc  | %.4f bpc  | %.4f bpc\n", s, ea.TestBPC, fq.TestBPC, fs.TestBPC)
+		fmt.Printf("%-5d | %.4f bpc  | %.4f bpc  | %.4f bpc  | %.4f bpc\n", s, ea.TestBPC, fq.TestBPC, fqi.TestBPC, fs.TestBPC)
 	}
 
 	fmt.Println("\nSummary (mean test BPC / PPL / acc / word-hit / params / steps / ops / degrees [d0 d1 d2 d3]):")
-	for _, label := range []string{"evolving_adaptive", "fixed_quadratic", "fixed_scalar"} {
+	for _, label := range []string{"evolving_adaptive", "fixed_quadratic", "fixed_quadratic_init", "fixed_scalar"} {
 		h := summary.MeanDegreeHistogram[label]
-		fmt.Printf("  %-18s bpc=%.4f ppl=%.2f acc=%.1f%% words=%.0f%% params=%6.1f steps=%5.0f ops=%10.0f (ev=%7.0f) deg=[%.0f %.0f %.0f %.0f]\n",
+		fmt.Printf("  %-21s bpc=%.4f ppl=%.2f acc=%.1f%% words=%.0f%% params=%6.1f steps=%5.0f ops=%10.0f (ev=%7.0f) deg=[%.0f %.0f %.0f %.0f]\n",
 			label, summary.MeanTestBPC[label], summary.MeanTestPerplexity[label], summary.MeanTestAcc[label]*100,
 			summary.MeanWordHitRate[label]*100, summary.MeanParams[label], summary.MeanSteps[label],
 			summary.MeanTotalOps[label], summary.MeanEvolveOps[label], h[0], h[1], h[2], h[3])
 	}
-	fmt.Printf("Wins (evolving_adaptive vs fixed_quadratic / fixed_scalar): %d/%d | %d/%d\n",
-		summary.AdaptiveVsFixedQuadratic, *seeds, summary.AdaptiveVsFixedScalar, *seeds)
-	fmt.Printf("Wins (fixed_quadratic vs fixed_scalar):                     %d/%d\n",
+	fmt.Printf("Wins (evolving_adaptive vs fixed_quad[H=%d] / init[H=%d] / scalar[H=%d]): %d/%d | %d/%d | %d/%d\n",
+		cfg.HiddenDim, cfg.InitHidden, cfg.HiddenDim,
+		summary.AdaptiveVsFixedQuadratic, *seeds, summary.AdaptiveVsFixedQuadInit, *seeds, summary.AdaptiveVsFixedScalar, *seeds)
+	fmt.Printf("Wins (fixed_quadratic vs fixed_scalar):                                  %d/%d\n",
 		summary.QuadVsFixedScalar, *seeds)
 	if len(summary.Seeds) > 0 {
 		s0 := summary.Seeds[0]
