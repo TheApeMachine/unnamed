@@ -1,0 +1,128 @@
+[
+  {
+    "label": "bottom_up_adaptive_mgu",
+    "final_hidden": 64,
+    "test_bpc": 1.9424173513708605,
+    "test_perplexity": 3.8434911629057367,
+    "test_accuracy": 0.5968992248062015,
+    "word_hit_rate": 0.9714285714285714,
+    "mean_gen_entropy": 1.12015388748865,
+    "active_parameters": 38989,
+    "degree_histogram": [
+      0,
+      12948,
+      5548,
+      0
+    ],
+    "steps": 10536,
+    "events": 5548,
+    "total_ops": 1200114889422,
+    "basis_stats": {
+      "mean_h0": 0.007300519801054487,
+      "std_h0": 0.9562748869698606,
+      "mean_p2_h0": 0.87177243555787,
+      "mean_h_p2_h0": 0.009604944193457369,
+      "mean_h1": -0.01588388770813047,
+      "std_h1": 0.983522043414908,
+      "mean_p2_h1": 0.9513518616575503,
+      "mean_h_p2_h1": -0.015887535946495376,
+      "samples": 255936
+    },
+    "checkpoint_file": "runs/checkpoint_2layer_blended_4m_bottom_up_adaptive_mgu_seed5000.json",
+    "checkpoint_sha256": "9770cccab9d3b60f8bccf04a3a7ddfa3d35bfcd34dc8d3908189e5435425f6c7",
+    "sample_text": "there was a little big ball and help to play with to sing. The little girl said his mom saw a small new tallosing the share friends.\nTom went me was too. They pretty day. The bird ",
+    "compute": {
+      "train_ops": 1195723423896,
+      "recovery_ops": 0,
+      "evolve_ops": 4391465526
+    }
+  },
+  {
+    "label": "fixed_2layer_quad_mgu",
+    "final_hidden": 64,
+    "test_bpc": 1.9188635783692425,
+    "test_perplexity": 3.7812508939964813,
+    "test_accuracy": 0.5933983495873969,
+    "word_hit_rate": 0.9117647058823529,
+    "mean_gen_entropy": 0.8322591000175595,
+    "active_parameters": 51937,
+    "degree_histogram": [
+      0,
+      0,
+      18496,
+      0
+    ],
+    "steps": 7524,
+    "events": 0,
+    "total_ops": 1200157669626,
+    "basis_stats": {
+      "mean_h0": -0.003496985999421572,
+      "std_h0": 0.8159629168328034,
+      "mean_p2_h0": 0.4987115658360719,
+      "mean_h_p2_h0": 0.0011508196820173616,
+      "mean_h1": 0.04218777988537201,
+      "std_h1": 0.9643913924165703,
+      "mean_p2_h1": 0.8977458498082022,
+      "mean_h_p2_h1": 0.04451045835117465,
+      "samples": 255936
+    },
+    "checkpoint_file": "runs/checkpoint_2layer_blended_4m_fixed_2layer_quad_mgu_seed5000.json",
+    "checkpoint_sha256": "cd30f494f56ddd15d869b6f2c40ef773c441c56e96049aff6c6e4be85b2d305c",
+    "sample_text": "there was a little girl named Lily said and the box! Mia saw a tine.\n\n\n\nOnce upon a time, his the sky was sunce to play with his friends. One day, there was a sance and his friends",
+    "compute": {
+      "train_ops": 1196014981384,
+      "recovery_ops": 0,
+      "evolve_ops": 4142688242
+    }
+  },
+  {
+    "label": "fixed_2layer_scalar_mgu",
+    "final_hidden": 64,
+    "test_bpc": 1.9066030230541642,
+    "test_perplexity": 3.7492525865987565,
+    "test_accuracy": 0.6081520380095023,
+    "word_hit_rate": 0.90625,
+    "mean_gen_entropy": 0.7593440209861451,
+    "active_parameters": 33441,
+    "degree_histogram": [
+      0,
+      18496,
+      0,
+      0
+    ],
+    "steps": 11844,
+    "events": 0,
+    "total_ops": 1200133834904,
+    "sample_text": "there was a little girl named Sam. It in the cat anyming her friend.\n\n\n\nOnce upon a time, there was a big for a so happy the carefuld.\n\n\n\n\nOnce upon a time, there was a mest on the",
+    "compute": {
+      "train_ops": 1196012762984,
+      "recovery_ops": 0,
+      "evolve_ops": 4121071920
+    }
+  },
+  {
+    "label": "fixed_2layer_true_gru",
+    "final_hidden": 64,
+    "test_bpc": 1.823759949142687,
+    "test_perplexity": 3.540025982352698,
+    "test_accuracy": 0.6139034758689672,
+    "word_hit_rate": 0.9705882352941176,
+    "mean_gen_entropy": 0.9853906230813089,
+    "active_parameters": 46881,
+    "degree_histogram": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "steps": 8347,
+    "events": 0,
+    "total_ops": 1200161229104,
+    "sample_text": "there was a little boy named Lily was need his friend, a story is fluid named Tim. They went to the park. She saw a big box burn and change together. He had another said, \"Helly an",
+    "compute": {
+      "train_ops": 1196019006894,
+      "recovery_ops": 0,
+      "evolve_ops": 4142222210
+    }
+  }
+]

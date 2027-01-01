@@ -1,0 +1,118 @@
+[
+  {
+    "label": "fixed_dense_true_gru_h64",
+    "architecture": "dense_true_gru",
+    "final_hidden": 64,
+    "density": 1,
+    "test_bpc": 1.823759949142687,
+    "test_perplexity": 3.540025982352698,
+    "test_accuracy": 0.6139034758689672,
+    "word_hit_rate": 0.9705882352941176,
+    "mean_gen_entropy": 0.9853906230813089,
+    "active_parameters": 46881,
+    "degree_histogram": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "steps": 8347,
+    "rewire_swaps": 0,
+    "total_ops": 1200161229104,
+    "checkpoint_file": "runs/checkpoint_stage3e_blended_4m_fixed_dense_true_gru_h64_seed5000.json",
+    "checkpoint_sha256": "682621c6fbcb182037a3b3f9194b39214e47d6f63b2b036d410400230c5bbb48",
+    "sample_text": "there was a little boy named Lily was need his friend, a story is fluid named Tim. They went to the park. She saw a big box burn and change together. He had another said, \"Helly an",
+    "compute": {
+      "train_ops": 1196019006894,
+      "recovery_ops": 0,
+      "evolve_ops": 4142222210
+    }
+  },
+  {
+    "label": "fixed_dense_true_gru_h96",
+    "architecture": "dense_true_gru",
+    "final_hidden": 96,
+    "density": 1,
+    "test_bpc": 1.9147973129814932,
+    "test_perplexity": 3.770608366392029,
+    "test_accuracy": 0.5986496624156039,
+    "word_hit_rate": 0.9722222222222222,
+    "mean_gen_entropy": 1.0657554026611198,
+    "active_parameters": 97281,
+    "degree_histogram": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "steps": 3989,
+    "rewire_swaps": 0,
+    "total_ops": 1200180644924,
+    "checkpoint_file": "runs/checkpoint_stage3e_blended_4m_fixed_dense_true_gru_h96_seed5000.json",
+    "checkpoint_sha256": "31594fb4f4bce9cd4c1da5e54e676480d9548f7ec089594eb479ba1efab77e79",
+    "sample_text": "there was a big good and a candle what her part to making of the bupl and said, \"Hi, we can little girl named Tim and Tim and Ben animals said. \"Thank you was very make a big bird ",
+    "compute": {
+      "train_ops": 1196031886002,
+      "recovery_ops": 0,
+      "evolve_ops": 4148758922
+    }
+  },
+  {
+    "label": "static_sparse_true_gru_h96",
+    "architecture": "sparse_true_gru",
+    "final_hidden": 96,
+    "density": 0.42,
+    "test_bpc": 1.699221679203691,
+    "test_perplexity": 3.247257247159322,
+    "test_accuracy": 0.6379094773693423,
+    "word_hit_rate": 1,
+    "mean_gen_entropy": 0.9734943812122062,
+    "active_parameters": 46503,
+    "degree_histogram": [
+      50778,
+      36774,
+      0,
+      0
+    ],
+    "steps": 8344,
+    "rewire_swaps": 0,
+    "total_ops": 1200174820438,
+    "checkpoint_file": "runs/checkpoint_stage3e_blended_4m_static_sparse_true_gru_h96_seed5000.json",
+    "checkpoint_sha256": "efebad0f29eb7ebcfe1f30d65f61fdd7f083cad83fc499a28c29d87dde80eb3e",
+    "sample_text": "there was a little girl named Tim. Sam had so much math and said, \"Wow, and started to see.\n\"I am you can go home. I have to go to toy!\" Tom agreed his mom say Tom went of his frie",
+    "compute": {
+      "train_ops": 1195984819728,
+      "recovery_ops": 0,
+      "evolve_ops": 4190000710
+    }
+  },
+  {
+    "label": "rigl_sparse_true_gru_h96",
+    "architecture": "sparse_true_gru",
+    "final_hidden": 96,
+    "density": 0.42,
+    "test_bpc": 1.699621609237867,
+    "test_perplexity": 3.248157545340744,
+    "test_accuracy": 0.6466616654163541,
+    "word_hit_rate": 1,
+    "mean_gen_entropy": 0.9571240014418622,
+    "active_parameters": 46503,
+    "degree_histogram": [
+      50778,
+      36774,
+      0,
+      0
+    ],
+    "steps": 8319,
+    "rewire_swaps": 148266,
+    "total_ops": 1200059748224,
+    "checkpoint_file": "runs/checkpoint_stage3e_blended_4m_rigl_sparse_true_gru_h96_seed5000.json",
+    "checkpoint_sha256": "d2985f8c28530cbed74e707584722f6f8109ed3a2a3626ed37ea527e9e54d24f",
+    "sample_text": "there was a little boy named Tim. They both went to the spoon and were so happy.\n\"Mom, is a candle, it was to find a great decided to go out out of a perfect by the bird. The bird ",
+    "compute": {
+      "train_ops": 1187686519642,
+      "recovery_ops": 0,
+      "evolve_ops": 12373228582
+    }
+  }
+]

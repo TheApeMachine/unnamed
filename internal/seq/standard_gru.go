@@ -864,6 +864,10 @@ func (g *StackedTrueGRU) Parameters() int {
 	return len(g.Embed) + g.L0.params() + g.L1.params() + len(g.OutW) + len(g.OutB)
 }
 
+func (g *StackedTrueGRU) DegreeHistogram() [4]int {
+	return [4]int{0, 0, 0, 0}
+}
+
 type trueGRUSnapshot struct {
 	Embed                      []float64
 	OutW, OutB                 []float64

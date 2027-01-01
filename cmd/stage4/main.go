@@ -156,6 +156,68 @@ func loadCheckpoint(path string) (model EvalModel, arch string, activeH, maxH in
 	}
 
 	if _, isStacked := probe["l0"]; isStacked {
+		if _, isSparse := probe["density"]; isSparse {
+			var g seq.SparseStackedTrueGRU
+			if err := json.Unmarshal(raw, &g); err != nil {
+				return nil, "", 0, 0, "", err
+			}
+			loaded, err := seq.NewSparseStackedTrueGRU(g.VocabSize, g.EmbedDim, g.HiddenDim, g.Density, 1)
+			if err != nil {
+				return nil, "", 0, 0, "", err
+			}
+			copy(loaded.Embed, g.Embed)
+			copy(loaded.OutW, g.OutW)
+			copy(loaded.OutB, g.OutB)
+			copyCell := func(dst, src *seq.SparseTrueGRUCell) {
+				copy(dst.Wz.Data, src.Wz.Data)
+				copy(dst.Wz.Mask, src.Wz.Mask)
+				copy(dst.Uz.Data, src.Uz.Data)
+				copy(dst.Uz.Mask, src.Uz.Mask)
+				copy(dst.Bz, src.Bz)
+				copy(dst.Wr.Data, src.Wr.Data)
+				copy(dst.Wr.Mask, src.Wr.Mask)
+				copy(dst.Ur.Data, src.Ur.Data)
+				copy(dst.Ur.Mask, src.Ur.Mask)
+				copy(dst.Br, src.Br)
+				copy(dst.Wh.Data, src.Wh.Data)
+				copy(dst.Wh.Mask, src.Wh.Mask)
+				copy(dst.Uh.Data, src.Uh.Data)
+				copy(dst.Uh.Mask, src.Uh.Mask)
+				copy(dst.Bh, src.Bh)
+			}
+			copyCell(loaded.L0, g.L0)
+			copyCell(loaded.L1, g.L1)
+			loaded.RebuildIndices()
+			return loaded, "2layer_sparse_true_gru", loaded.HiddenDim, loaded.HiddenDim, sha, nil
+		}
+		if _, isTrueGRU := probe["out_w"]; isTrueGRU {
+			var g seq.StackedTrueGRU
+			if err := json.Unmarshal(raw, &g); err != nil {
+				return nil, "", 0, 0, "", err
+			}
+			loaded, err := seq.NewStackedTrueGRU(g.VocabSize, g.EmbedDim, g.HiddenDim, 1)
+			if err != nil {
+				return nil, "", 0, 0, "", err
+			}
+			copy(loaded.Embed, g.Embed)
+			copy(loaded.OutW, g.OutW)
+			copy(loaded.OutB, g.OutB)
+			copyCell := func(dst, src *seq.TrueGRUCell) {
+				copy(dst.Wz, src.Wz)
+				copy(dst.Uz, src.Uz)
+				copy(dst.Bz, src.Bz)
+				copy(dst.Wr, src.Wr)
+				copy(dst.Ur, src.Ur)
+				copy(dst.Br, src.Br)
+				copy(dst.Wh, src.Wh)
+				copy(dst.Uh, src.Uh)
+				copy(dst.Bh, src.Bh)
+			}
+			copyCell(loaded.L0, g.L0)
+			copyCell(loaded.L1, g.L1)
+			return loaded, "2layer_dense_true_gru", loaded.HiddenDim, loaded.HiddenDim, sha, nil
+		}
+
 		var g seq.StackedPolyGRU
 		if err := json.Unmarshal(raw, &g); err != nil {
 			return nil, "", 0, 0, "", err

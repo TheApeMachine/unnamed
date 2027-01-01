@@ -10,7 +10,7 @@ LR          ?= 0.01
 REL_TOL     ?= 0.01
 PLATEAU     ?= 0.01
 
-.PHONY: run benchmark single stage2 stage3 stage3b tinystories tinystories-large tinystories-250b tinystories-2layer paper test clean
+.PHONY: run benchmark single stage2 stage3 stage3b stage3e tinystories tinystories-large tinystories-250b tinystories-2layer paper test clean
 
 ## Launch interactive evaluation REPL for the latest trained model checkpoint.
 run:
@@ -46,6 +46,11 @@ tinystories-250b:
 tinystories-2layer:
 	go run ./cmd/stacked -corpus data/blended_4m.txt -emb 16 -hidden 64 -chunk 64 -budget 1200000000000 -promo-frac 0.15 -seed 5000
 	go run ./cmd/stage4 -ckpt runs/checkpoint_2layer_blended_4m_bottom_up_adaptive_mgu_seed5000.json -corpus data/blended_4m.txt
+
+## Stage 3E: 4-way True-GRU showdown (dense H=64, dense H=96, static sparse H=96, dynamic RigL H=96).
+stage3e:
+	go run ./cmd/stage3e -corpus data/blended_4m.txt -emb 16 -hidden 64 -wide-hidden 96 -density 0.42 -chunk 64 -budget 1200000000000 -seed 5000
+	go run ./cmd/stage4 -ckpt runs/checkpoint_stage3e_blended_4m_rigl_sparse_true_gru_h96_seed5000.json -corpus data/blended_4m.txt
 
 benchmark:
 	go run ./cmd/experiment -benchmark \
